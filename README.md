@@ -2,9 +2,17 @@
 
 Native Swift syntax highlighting for **194 languages**, with 249 built-in themes and append-only streaming for Markdown code blocks. Use UIKit attributed strings on iOS or UTF-16 token ranges on iOS and macOS.
 
-[简体中文](README.zh-CN.md) · [Grammar and theme tools](Tools/README.md) · [Benchmarks](Benchmarks/README.md)
+[简体中文](README.zh-CN.md) · [Grammar and theme tools](Tools/README.md) · [Benchmarks](#benchmarks)
 
 The Swift package includes grammar tables derived from [highlight.js 11.13.0](https://github.com/highlightjs/highlight.js/tree/11.13.0). It runs offline using Foundation and UIKit. There are no external package dependencies, JavaScriptCore calls, or build plugins.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Documentation/Images/themes-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="Documentation/Images/themes-light.png">
+  <img width="100%" alt="UIKit rendering of Swift, Python, TypeScript and SQL with four built-in palettes" src="Documentation/Images/themes-light.png">
+</picture>
+
+[Light preview](Documentation/Images/themes-light.png) · [Dark preview](Documentation/Images/themes-dark.png)
 
 ## Installation
 
@@ -39,6 +47,25 @@ let background = highlighter.theme.themeBackgroundColour
 - `Highlighter()` always returns an instance. It starts with `.defaultLight`. Set `ignoreIllegals` to `true` for unfinished code.
 - Use `setTheme(.githubDark)` for compile-time selection or `setTheme("github-dark", withFont: "Courier", ofSize: 15)` for preferences. An unknown name returns `false` and keeps the current theme. Enumerate choices with `HighlightPalette.allCases` or `availableThemes()`.
 - An unrecognized language returns `nil` when the registry is available. A grammar loading failure preserves the original text with the base style. Omitting the language triggers automatic detection, which can be expensive.
+
+### Follow the iOS appearance
+
+Your view chooses the theme. Call this helper when the label first appears and whenever its interface style changes. Changing the palette leaves previously returned attributed strings unchanged.
+
+```swift
+import UIKit
+import SyntaxHighlightKit
+
+@MainActor
+func render(_ code: String, language: String, in label: UILabel, using highlighter: Highlighter) {
+    let dark = label.traitCollection.userInterfaceStyle == .dark
+    highlighter.setTheme(dark ? .githubDark : .github)
+    label.backgroundColor = highlighter.theme.themeBackgroundColour
+    label.attributedText = highlighter.highlight(code, as: language) ?? NSAttributedString(string: code)
+}
+```
+
+For an active stream, refresh the existing text with `try block.appendAttributedString("", palette: palette)` and update the view's background with `palette.backgroundColor`.
 
 ### Migrating from HighlighterSwift
 
@@ -78,6 +105,21 @@ On iOS call `appendAttributedString(_:palette:font:)` in place of `append(_:)` t
 
 Swift, Python, JavaScript, TypeScript, JSON, Java, Kotlin, Go, SQL and Bash can reuse a parsed prefix. Other languages rescan the entire block. Long lines and incomplete constructs can still require extensive rescanning. Run large inputs off the main thread. ICU and ECMAScript regular expressions differ, so matching the test corpus cannot guarantee identical results for every input.
 
+## Benchmarks
+
+iPhone 12 · iOS 27.2 · Release · 200 lines of Swift. The streaming run appended three characters at a time and returned the full attributed string on each of 1,143 updates.
+
+| Measurement | SyntaxHighlightKit | Tree-sitter | HighlighterSwift |
+| --- | ---: | ---: | ---: |
+| Highlight once, median | 3.571 ms | 3.131 ms | 29.113 ms |
+| Streaming update, median | 0.317 ms | 1.315 ms | 14.872 ms |
+| Total streaming time | 367 ms | 1,507 ms | 17,631 ms |
+| Peak memory increase across 14 streaming workloads | 3.11 MiB | 16.64 MiB | 13.02 MiB |
+
+These historical results used the **two-theme, grouped Swift build**. The current 249-theme package has not been timed. SyntaxHighlightKit and TreeSitterHighlighting 0.1.1 reused incremental state. HighlighterSwift 3.1.0 used its bundled highlight.js 11.11.1 and highlighted each prefix in full. Timings exclude view layout and the final `finish()` call. Totals and peak memory increases are medians of three runs.
+
+[Method and inputs](Benchmarks/Streaming/README.md) · [Raw measurements](Benchmarks/Streaming/Results/) · [Full HTML report](Benchmarks/Streaming/Results/index.html) (open locally)
+
 ## Development and results
 
 Run `swift test -c release` on macOS. The two corpus tests require fixtures. [Tools/README.md](Tools/README.md) covers full verification, regeneration and upgrades. Node.js is used only by development tools.
@@ -88,7 +130,7 @@ Run `swift test -c release` on macOS. The two corpus tests require fixtures. [To
 | [Streaming tests](Tests/SyntaxHighlightKitTests/StreamingTests.swift) | 18,075 prefixes against full rescans across the ten incremental languages |
 | [Theme checks](Benchmarks/Themes/README.md) | 249 palettes across seven code samples, with known color and weight differences |
 
-The [device measurements](Benchmarks/Streaming/README.md) include timing, memory, package size and raw data. Open the [HTML report](Benchmarks/Streaming/Results/index.html) locally after cloning. These historical runs used a two-theme build. The default SwiftPM product ships compressed grammar resources. [Generated Swift variants](Benchmarks/Codegen/README.md) are separate experiments.
+The default SwiftPM product ships compressed grammar resources. [Generated Swift variants](Benchmarks/Codegen/README.md) are separate experiments.
 
 ## License
 

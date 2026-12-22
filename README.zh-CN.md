@@ -2,7 +2,15 @@
 
 用 Swift 实现的语法高亮库，支持 **194 种语言、187 个别名和 249 款主题**。iOS 可直接生成富文本，iOS 和 macOS 均可获取 UTF-16 标记范围。支持 Markdown 代码块的流式追加。运行时无需 JavaScriptCore、Node.js、WebView 或网络。
 
-[English](README.md) · [脚本使用](Tools/README.md) · [基准测试](Benchmarks/README.md)
+[English](README.md) · [脚本使用](Tools/README.md) · [基准测试](#基准测试)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Documentation/Images/themes-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="Documentation/Images/themes-light.png">
+  <img width="100%" alt="使用四款内置主题在 UIKit 中渲染 Swift、Python、TypeScript 和 SQL" src="Documentation/Images/themes-light.png">
+</picture>
+
+[浅色预览](Documentation/Images/themes-light.png) · [深色预览](Documentation/Images/themes-dark.png)
 
 ## 快速开始
 
@@ -38,6 +46,25 @@ let background = highlighter.theme.themeBackgroundColour
 `Highlighter` 保留了主题和语言列表、主题切换回调、字体、行间距和行号等常用接口。默认主题为 `default-light`，`ignoreIllegals` 默认为 `false`。省略语言会尝试自动识别，耗时较高。请在同一串行队列使用实例。
 
 兼容范围限于 UIKit。两个 `doFastRender` 取值都走原生富文本渲染。旧库的 HTML 渲染路径、任意 CSS、开放继承以及部分可写主题属性未覆盖。主题使用主要作用域，忽略复合选择器和网页布局。遇到重复声明按样式表顺序取最后一个值，`1c-light` 的四位色值按 RGBA 解析。少量颜色和字重可能与旧库不同。自动识别结果也可能随语法版本变化。
+
+### 跟随 iOS 深浅色模式
+
+由视图根据当前外观选择主题。首次显示和界面外观变化时都调用下面的方法，更新文字和背景。切换主题不会改写先前返回的富文本。
+
+```swift
+import UIKit
+import SyntaxHighlightKit
+
+@MainActor
+func render(_ code: String, language: String, in label: UILabel, using highlighter: Highlighter) {
+    let dark = label.traitCollection.userInterfaceStyle == .dark
+    highlighter.setTheme(dark ? .githubDark : .github)
+    label.backgroundColor = highlighter.theme.themeBackgroundColour
+    label.attributedText = highlighter.highlight(code, as: language) ?? NSAttributedString(string: code)
+}
+```
+
+流式高亮期间，可以用 `try block.appendAttributedString("", palette: palette)` 重绘已有内容，同时把视图背景设为 `palette.backgroundColor`。
 
 ### 底层语法引擎（iOS 和 macOS）
 
@@ -78,9 +105,22 @@ let finalTokens = try block.finish()
 
 每个代码块使用一个 `HighlightStream(engine:language:)`。每次只传新文本，调用 `append(_:)` 获取当前完整标记，或在 iOS 调用 `appendAttributedString(_:)` 获取当前完整富文本。结束时 `finish()` 全量计算最终标记并重置。会话在单一串行上下文使用，支持 10 种语言增量恢复，其余使用全量回退。
 
-[使用示例与限制](Benchmarks/Streaming/README.md) · [iPhone 12 流式对比](Benchmarks/Streaming/Results/index.html)
+## 基准测试
 
-历史真机报告测量的是双主题构建，包含计时、内存和包体。当前版本内置 249 款主题，尚未重测这些指标。克隆仓库后可在本地打开 HTML 报告。默认 SwiftPM 产品使用压缩语法资源，[Swift 代码生成实验](Benchmarks/Codegen/README.md)可独立生成其他版本。
+iPhone 12 · iOS 27.2 · Release。输入为 200 行 Swift 代码，流式测试每次追加 3 个字符，共更新 1,143 次，每次返回完整富文本。
+
+| 测量项 | SyntaxHighlightKit | Tree-sitter | HighlighterSwift |
+| --- | ---: | ---: | ---: |
+| 整段高亮一次，中位数 | 3.571 ms | 3.131 ms | 29.113 ms |
+| 流式单次更新，中位数 | 0.317 ms | 1.315 ms | 14.872 ms |
+| 流式累计耗时 | 367 ms | 1,507 ms | 17,631 ms |
+| 14 组流式输入的进程内存峰值增量 | 3.11 MiB | 16.64 MiB | 13.02 MiB |
+
+这组历史数据来自**双主题、分组编译的 Swift 构建**，当前 249 主题版尚未重测。SyntaxHighlightKit 和 TreeSitterHighlighting 0.1.1 均使用增量模式。HighlighterSwift 3.1.0 使用自带的 highlight.js 11.11.1，每次全量渲染。计时不含界面排版和最后的 `finish()`，累计耗时和内存增量取三轮中位数。
+
+[测量方法与输入](Benchmarks/Streaming/README.md) · [原始数据](Benchmarks/Streaming/Results/) · [完整 HTML 报告](Benchmarks/Streaming/Results/index.html)（克隆后在本地打开）
+
+默认 SwiftPM 产品使用压缩语法资源，[Swift 代码生成实验](Benchmarks/Codegen/README.md)可独立生成其他版本。
 
 ## 范围与限制
 
