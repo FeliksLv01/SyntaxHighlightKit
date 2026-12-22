@@ -14,10 +14,10 @@
 
 ## 快速开始
 
-支持 Swift 5.9 及以上版本、iOS 15+ 和 macOS 12+。用 Xcode 添加 `https://github.com/FeliksLv01/SyntaxHighlightKit.git`，选择 `main` 分支并链接 `SyntaxHighlightKit` 产品。也可在 `Package.swift` 的依赖列表中添加以下声明。
+支持 Swift 5.9 及以上版本、iOS 15+ 和 macOS 12+。用 Xcode 添加 `https://github.com/FeliksLv01/SyntaxHighlightKit.git`，选择从 `0.1.0` 起的下一个次要版本范围，并链接 `SyntaxHighlightKit` 产品。也可在 `Package.swift` 的依赖列表中添加以下声明。
 
 ```swift
-.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", branch: "main")
+.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.1.0"))
 ```
 
 在使用它的 target 依赖列表中添加产品。
