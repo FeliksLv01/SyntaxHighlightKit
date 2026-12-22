@@ -1,0 +1,12 @@
+.build/
+.swiftpm/
+.DS_Store
+Tools/node_modules/
+Tools/upstream/
+Tools/fixtures.json
+Benchmarks/*.xcodeproj/
+Benchmarks/records/
+Benchmarks/fixtures.json
+Benchmarks/HighlighterSwift/
+Benchmarks/control.yml
+Benchmarks/regex.json

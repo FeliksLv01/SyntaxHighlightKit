@@ -1,0 +1,24 @@
+name: RegexBenchmark
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  RegexBenchmark:
+    type: application
+    platform: iOS
+    sources: [Regex/App.swift, Regex/RegexProbe.swift, regex.json]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.felikslv01.NativeHighlightBench
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+schemes:
+  RegexBenchmark:
+    build:
+      targets:
+        RegexBenchmark: all
+    run:
+      config: Release

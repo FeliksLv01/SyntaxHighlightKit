@@ -1,0 +1,24 @@
+COMPAT 912 0
+CORPUS default-light 912 0 0 0 468081 0
+COLOR default-light swift 343 0
+COLOR default-light python 319 0
+COLOR default-light javascript 319 0
+COLOR default-light typescript 383 0
+COLOR default-light json 252 0
+COLOR default-light java 311 0
+COLOR default-light kotlin 323 0
+COLOR default-light go 307 0
+COLOR default-light sql 359 0
+COLOR default-light bash 259 0
+MISMATCH default-dark markup/yaml/anchors.txt 1 514
+CORPUS default-dark 912 0 0 1 468081 1
+COLOR default-dark swift 343 0
+COLOR default-dark python 319 0
+COLOR default-dark javascript 319 0
+COLOR default-dark typescript 383 0
+COLOR default-dark json 252 0
+COLOR default-dark java 311 0
+COLOR default-dark kotlin 323 0
+COLOR default-dark go 307 0
+COLOR default-dark sql 359 0
+COLOR default-dark bash 259 0

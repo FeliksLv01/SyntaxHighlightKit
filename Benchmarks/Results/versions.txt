@@ -1,0 +1,15 @@
+highlight.js 11.12.0 / macOS / swift test -c release
+Optimizer equivalence and fallback checks passed
+193 languages, 447990 bytes
+11.12.0 766 samples, 35644 tokens
+SCANNERS 2070/5065 across 192 languages
+MATCHED 766/766 with 0 languages differing
+Executed 9 tests, with 0 failures (0 unexpected) in 1.370 (1.372) seconds
+
+highlight.js 11.13.0 / macOS / swift test -c release
+Optimizer equivalence and fallback checks passed
+194 languages, 460874 bytes
+11.13.0 912 samples, 39298 tokens
+SCANNERS 2116/5254 across 193 languages
+MATCHED 912/912 with 0 languages differing
+Executed 9 tests, with 0 failures (0 unexpected) in 1.569 (1.570) seconds

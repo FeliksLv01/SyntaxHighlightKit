@@ -1,0 +1,12 @@
+{
+  "11.13.0": {
+    "sha256": "5b92c9a59f65aa27001608bda160bcc88f4a509966ac09db0a3a1df2df2772fd",
+    "swiftInvocationScope": true, "languages": 194, "patterns": 5254, "fastPatterns": 2116, "fastLanguages": 193,
+    "cases": 912, "illegal": 8, "tokens": 39298
+  },
+  "11.12.0": {
+    "sha256": "8cb374708edf530c61c05a161b4e4efb24b6ee71751c7e188ff496e919654c21",
+    "swiftInvocationScope": false, "languages": 193, "patterns": 5065, "fastPatterns": 2070, "fastLanguages": 192,
+    "cases": 766, "illegal": 5, "tokens": 35644
+  }
+}

@@ -1,0 +1,1 @@
+{"name":"native-highlight-tools","private":true,"dependencies":{"highlight.js":"11.13.0"},"devDependencies":{"@eslint-community/regexpp":"4.12.4","@highlightjs/cdn-assets":"11.13.0"}}
