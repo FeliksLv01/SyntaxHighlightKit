@@ -1,8 +1,8 @@
 # Third-party materials
 
-The compressed grammar tables in `Sources/NativeHighlight/Grammars` are derived from [highlight.js 11.13.0](https://github.com/highlightjs/highlight.js/tree/11.13.0). The scanner follows the upstream highlighting algorithm. Keep the upstream BSD 3-Clause [license](LICENSE) and [notice](NOTICE.txt) when redistributing these materials.
+The compressed grammar tables in `Sources/SyntaxHighlightKit/Grammars` are derived from [highlight.js 11.13.0](https://github.com/highlightjs/highlight.js/tree/11.13.0). The scanner follows the upstream highlighting algorithm. Keep the upstream BSD 3-Clause [license](LICENSE) and [notice](NOTICE.txt) when redistributing these materials.
 
-The two palettes use colors from [Base16 Default Light](https://github.com/highlightjs/highlight.js/blob/11.13.0/src/styles/base16/default-light.css) and [Base16 Default Dark](https://github.com/highlightjs/highlight.js/blob/11.13.0/src/styles/base16/default-dark.css) by Chris Kempson. The upstream CSS credits the base16-schemes-source collection under MIT or more permissive terms.
+The 249 palettes were generated offline from CSS bundled with [HighlighterSwift 3.1.0](https://github.com/smittytone/HighlighterSwift/tree/3.1.0/Sources/Assets/styles). See [theme credits, notices and license terms](THEME_NOTICES.md) for the individual styles. Keep this file and the theme notices with redistributions.
 
 [HighlighterSwift 3.1.0](https://github.com/smittytone/HighlighterSwift/tree/3.1.0) is an optional benchmark dependency. Its [license](https://github.com/smittytone/HighlighterSwift/blob/3.1.0/LICENCE.md) covers the Swift wrapper and its bundled third-party materials. The SwiftPM library target does not link it. The npm packages and the upstream test inputs are development tools and are excluded from the distributed Swift target.
 

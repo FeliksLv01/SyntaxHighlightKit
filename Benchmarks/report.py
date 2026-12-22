@@ -238,12 +238,13 @@ stages = [
     for lang in languages
 ]
 html = f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NativeHighlight · 真机性能和兼容性</title>
+<title>SyntaxHighlightKit · 真机性能和兼容性</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f6f6f3;color:#17333a;font:16px/1.7 -apple-system,BlinkMacSystemFont,sans-serif}}
 main{{max-width:1000px;margin:auto;padding:36px 5% 80px}}h1{{font-size:clamp(28px,5vw,44px);letter-spacing:-1px;line-height:1.2;margin:14px 0}}h2{{margin:40px 0 10px;font-size:23px}}p{{max-width:850px}}small,a{{color:#186453}}small{{letter-spacing:1px}}.wide{{overflow-x:auto;border:1px solid #dfe6e0;border-radius:12px}}table{{background:white;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}}td,th{{padding:10px 13px;text-align:right;white-space:nowrap}}th{{background:#e6eee9}}td{{border-top:1px solid #edf0ec}}td:first-child,th:first-child{{text-align:left}}td:nth-child(4){{color:#006853;font-weight:650}}tr:hover td{{background:#f2f8f4}}.summary{{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));margin-top:25px}}article{{background:#113f3b;color:white;border-radius:14px;padding:16px 20px;font-size:14px}}strong{{color:#90efd1;font-size:30px;display:block}}code{{overflow-wrap:anywhere}}details{{margin-top:14px}}summary{{cursor:pointer;color:#115b50}}@media print{{.wide{{overflow:visible}}table{{font-size:11px}}tr,h2{{break-inside:avoid}}}}
 </style></head><body><main><small>2026.12.22　/　iPhone 12　·　iOS 27.2　·　Release</small>
-<h1>NativeHighlight 真机对比</h1>
+<h1>SyntaxHighlightKit 真机对比</h1>
+<p><strong>历史测量</strong>　SyntaxHighlightKit 当时仅包含 default-light 和 default-dark。当前 249 主题版尚未重测性能和包体。</p>
 <p>原生 Swift 引擎按需读取 194 种语言的规则。共享字符扫描器处理简单规则，复杂规则仍用 Foundation 正则。代码直接生成带样式的文本。测试独立运行，未接入 RichTextView。</p>
 <div class="summary"><article>200 行 P50 耗时减少<strong>{
     1
@@ -305,7 +306,7 @@ main{{max-width:1000px;margin:auto;padding:36px 5% 80px}}h1{{font-size:clamp(28p
 <p>函数调用和参数名优化要求表达式结构符合条件。条件改变时可跳过相应优化。遇到新回调、编译结构变化或 ICU 不支持的语义仍可能需要手工适配。详见 <a href="versions.txt">两版复测记录</a>。</p>
 <h2>复核材料</h2><p><a href="previous.jsonl">上一版原生数据</a>　<a href="corpus.txt">Mac 语料实测</a>　<a href="scan.jsonl">分阶段耗时</a></p>
 <p><a href="samples.jsonl">真机数据</a>　<a href="sizes.json">包体数据</a>　<a href="legacy.txt">现用版差异</a>　<a href="matched.txt">同版本严格模式</a>　<a href="permissive.txt">同版本宽松模式</a>　<a href="regex.txt">正则回放</a></p>
-<p>使用 Xcode 27.1 和 Swift 6.4。三组均以 xcodebuild -configuration Release 构建 arm64 真机应用，独立启动。编译日志显示基准应用、NativeHighlight 与 Swift Regex 测试启用了 -O。两组 HighlighterSwift 的 dSYM 均显示 DW_AT_APPLE_optimized 为 true。两组 JS 耗时沿用同日同设备基线。两版原生交替复测，正则回放、包体与兼容性均重新验证。设备为单台 iPhone 12，其他系统版本、复杂真实文档和超长异常输入仍需另测。</p>
+<p>使用 Xcode 27.1 和 Swift 6.4。三组均以 xcodebuild -configuration Release 构建 arm64 真机应用，独立启动。编译日志显示基准应用、SyntaxHighlightKit 与 Swift Regex 测试启用了 -O。两组 HighlighterSwift 的 dSYM 均显示 DW_AT_APPLE_optimized 为 true。两组 JS 耗时沿用同日同设备基线。两版原生交替复测，正则回放、包体与兼容性均重新验证。设备为单台 iPhone 12，其他系统版本、复杂真实文档和超长异常输入仍需另测。</p>
 </main></body></html>"""
 (out / "index.html").write_text(html)
 for line in improvements + distribution + memory + size_rows:

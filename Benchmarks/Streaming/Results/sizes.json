@@ -1,0 +1,87 @@
+{
+  "grouped": {
+    "Baseline": {
+      "bytes": 74512,
+      "zip": 11575,
+      "executable": 73784
+    },
+    "Native": {
+      "bytes": 718028,
+      "zip": 441092,
+      "executable": 717304
+    },
+    "Legacy": {
+      "bytes": 1526480,
+      "zip": 546183,
+      "executable": 187304
+    },
+    "Tree": {
+      "bytes": 25968557,
+      "zip": 2333822,
+      "executable": 25807000
+    }
+  },
+  "packed": {
+    "Baseline": {
+      "bytes": 74512,
+      "zip": 11574,
+      "executable": 73784
+    },
+    "Native": {
+      "bytes": 783436,
+      "zip": 485775,
+      "executable": 782712
+    },
+    "Legacy": {
+      "bytes": 1598567,
+      "zip": 564407,
+      "executable": 187304
+    }
+  },
+  "resources": {
+    "Baseline": {
+      "bytes": 74512,
+      "zip": 11574,
+      "executable": 73784
+    },
+    "Native": {
+      "bytes": 675850,
+      "zip": 580573,
+      "executable": 212544
+    }
+  },
+  "legacyTwo": {
+    "Baseline": {
+      "bytes": 74512,
+      "zip": 11572,
+      "executable": 73784
+    },
+    "Native": {
+      "bytes": 718028,
+      "zip": 441093,
+      "executable": 717304
+    },
+    "Legacy": {
+      "bytes": 1207479,
+      "zip": 351977,
+      "executable": 187304
+    }
+  },
+  "matchedTwo": {
+    "Baseline": {
+      "bytes": 74512,
+      "zip": 11572,
+      "executable": 73784
+    },
+    "Native": {
+      "bytes": 718028,
+      "zip": 441095,
+      "executable": 717304
+    },
+    "Legacy": {
+      "bytes": 1279566,
+      "zip": 370201,
+      "executable": 187304
+    }
+  }
+}

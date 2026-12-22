@@ -3,7 +3,7 @@ options:
   deploymentTarget:
     iOS: "15.0"
 packages:
-  NativeHighlight:
+  SyntaxHighlightKit:
     path: ..
   HighlighterSwift:
     url: https://github.com/smittytone/HighlighterSwift.git
@@ -14,12 +14,12 @@ targets:
     platform: iOS
     sources: [Sources, fixtures.json]
     dependencies:
-      - package: NativeHighlight
+      - package: SyntaxHighlightKit
       - package: HighlighterSwift
         product: Highlighter
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.felikslv01.NativeHighlightBench
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.felikslv01.SyntaxHighlightKitBench
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES

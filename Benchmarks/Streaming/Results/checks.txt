@@ -1,0 +1,13 @@
+11.12.0 grouped / macOS Release / 12 tests passed
+11.12.0 766 samples, 35644 tokens
+11.12.0 193 languages, 481235 Swift bytes
+SCANNERS 2070/5065 across 192 languages
+MATCHED 766/766 with 0 languages differing
+STREAM 119 16415
+11.13.0 grouped / macOS Release / 12 tests passed
+11.13.0 912 samples, 39298 tokens
+11.13.0 194 languages, 497027 Swift bytes
+SCANNERS 2116/5254 across 193 languages
+MATCHED 912/912 with 0 languages differing
+STREAM 139 18075
+iOS Simulator Release / 14 tests, 2 fixture tests skipped, 0 failures

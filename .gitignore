@@ -10,3 +10,5 @@ Benchmarks/fixtures.json
 Benchmarks/HighlighterSwift/
 Benchmarks/control.yml
 Benchmarks/regex.json
+__pycache__/
+*.pyc

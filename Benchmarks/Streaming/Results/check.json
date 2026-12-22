@@ -1,0 +1,150 @@
+[
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "swift-40-3",
+    "n": 227,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "swift-40-1",
+    "n": 679,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "swift-40-7",
+    "n": 97,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "swift-200-3",
+    "n": 1143,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "python-40-3",
+    "n": 211,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "javascript-40-3",
+    "n": 211,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "typescript-40-3",
+    "n": 253,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "json-40-3",
+    "n": 166,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "java-40-3",
+    "n": 205,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "kotlin-40-3",
+    "n": 213,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "go-40-3",
+    "n": 203,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "sql-40-3",
+    "n": 237,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "bash-40-3",
+    "n": 171,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "swift-plain-3",
+    "n": 250,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "swift-edge-1",
+    "n": 66,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "javascript-edge-1",
+    "n": 72,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {},
+    "finishJS": true,
+    "first": {},
+    "key": "json-edge-1",
+    "n": 40,
+    "treeColorOffset": -1
+  },
+  {
+    "diff": {
+      "treeStyle": 16
+    },
+    "finishJS": true,
+    "first": {
+      "treeStyle": 36
+    },
+    "key": "python-edge-1",
+    "n": 51,
+    "treeColorOffset": 34
+  }
+]

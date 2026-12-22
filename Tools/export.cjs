@@ -1,3 +1,4 @@
+const resume = require('./resume.cjs')
 const nameHint = require('./name-hints.cjs')
 const simplify = require('./boundaries.cjs')
 const literals = require('./literals.cjs')
@@ -6,9 +7,9 @@ const fs = require('node:fs')
 const path = require('node:path')
 const zlib = require('node:zlib')
 const hljs = require('highlight.js')
-const out = path.join(__dirname, '../Sources/NativeHighlight/Grammars')
+const out = path.join(__dirname, '../Sources/SyntaxHighlightKit/Grammars')
 const languages = hljs.listLanguages()
-const baselines = require('../Tests/NativeHighlightTests/Baselines.json')
+const baselines = require('../Tests/SyntaxHighlightKitTests/Baselines.json')
 if (!baselines[hljs.versionString]) throw Error('Review the upstream release and add a test baseline before exporting')
 if (hljs.versionString !== require('./package.json').dependencies['highlight.js']) throw Error('Unexpected highlight.js version')
 fs.mkdirSync(out, { recursive: true })
@@ -207,6 +208,7 @@ function pack(id) {
     const source = fs.readFileSync(require.resolve('highlight.js').replace(/index\.js$/, 'languages/mathematica.js'), 'utf8')
     grammar.symbols = JSON.parse(source.match(/const SYSTEM_SYMBOLS = (\[[\s\S]*?\]);/)[1])
   }
+  grammar.resume = resume(id, grammar)
   return grammar
 }
 const aliases = {}

@@ -1,0 +1,57 @@
+11.12.0 / direct / macOS / swift test -c release
+Optimizer equivalence and fallback checks passed
+193 languages, 447990 bytes
+11.12.0 766 samples, 35644 tokens
+11.12.0 193 languages, 1690185 Swift bytes
+SCANNERS 2070/5065 across 192 languages
+MATCHED 766/766 with 0 languages differing
+9 tests passed
+
+11.12.0 / packed / macOS / swift test -c release
+Optimizer equivalence and fallback checks passed
+193 languages, 447990 bytes
+11.12.0 766 samples, 35644 tokens
+11.12.0 193 languages, 535341 Swift bytes
+SCANNERS 2070/5065 across 192 languages
+MATCHED 766/766 with 0 languages differing
+9 tests passed
+
+11.12.0 / table / macOS / swift test -c release
+Optimizer equivalence and fallback checks passed
+193 languages, 447990 bytes
+11.12.0 766 samples, 35644 tokens
+11.12.0 193 languages, 21995 Swift bytes
+SCANNERS 2070/5065 across 192 languages
+MATCHED 766/766 with 0 languages differing
+9 tests passed
+
+11.13.0 / direct / macOS / swift test -c release
+Optimizer equivalence and fallback checks passed
+194 languages, 460874 bytes
+11.13.0 912 samples, 39298 tokens
+11.13.0 194 languages, 1807270 Swift bytes
+SCANNERS 2116/5254 across 193 languages
+MATCHED 912/912 with 0 languages differing
+9 tests passed
+
+11.13.0 / packed / macOS / swift test -c release
+Optimizer equivalence and fallback checks passed
+194 languages, 460874 bytes
+11.13.0 912 samples, 39298 tokens
+11.13.0 194 languages, 550139 Swift bytes
+SCANNERS 2116/5254 across 193 languages
+MATCHED 912/912 with 0 languages differing
+9 tests passed
+
+11.13.0 / table / macOS / swift test -c release
+Optimizer equivalence and fallback checks passed
+194 languages, 460874 bytes
+11.13.0 912 samples, 39298 tokens
+11.13.0 194 languages, 22104 Swift bytes
+SCANNERS 2116/5254 across 193 languages
+MATCHED 912/912 with 0 languages differing
+9 tests passed
+
+Generated with empty version metadata / packed
+11.13.0 independent baseline matched
+11.12.0 independent baseline matched

@@ -1,57 +1,95 @@
-# NativeHighlight
+# SyntaxHighlightKit
 
-独立的 Swift Package，面向 iOS 15+ 和 macOS 12+。SwiftPM 5.9 及以上可直接使用随包提供的规则。运行时依赖 Foundation，iOS 渲染使用 UIKit。无需 JavaScriptCore、Node、WebView 或网络。
+Native Swift syntax highlighting for **194 languages**, with 249 built-in themes and append-only streaming for Markdown code blocks. Use UIKit attributed strings on iOS or UTF-16 token ranges on iOS and macOS.
 
-## 快速开始
+[简体中文](README.zh-CN.md) · [Grammar and theme tools](Tools/README.md) · [Benchmarks](Benchmarks/README.md)
 
-在 Xcode 中将此目录添加为本地 Swift Package，选择 NativeHighlight 产品。一次创建实例，多次调用。
+The Swift package includes grammar tables derived from [highlight.js 11.13.0](https://github.com/highlightjs/highlight.js/tree/11.13.0). It runs offline using Foundation and UIKit. There are no external package dependencies, JavaScriptCore calls, or build plugins.
+
+## Installation
+
+Requires Swift 5.9 or later and iOS 15+ or macOS 12+. In Xcode, add `https://github.com/FeliksLv01/SyntaxHighlightKit.git` and select the **SyntaxHighlightKit** product. To track the development branch in a Swift package, add this dependency under `dependencies` in `Package.swift`.
 
 ```swift
-import NativeHighlight
-
-let highlighter = try NativeHighlighter()
-let code = "let price = 42"
-let tokens = try highlighter.tokens(for: code, language: "swift")
-
-#if canImport(UIKit)
-let styled = try highlighter.attributedString(
-    for: code,
-    language: "swift",
-    ignoreIllegals: false,
-    palette: .defaultDark
-)
-#endif
+.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", branch: "main")
 ```
 
-- `version`、`languages`、`canonicalLanguage(_:)` 提供语法版本、194 种语言和 187 个别名的查询。未知或空语言返回空标记，UIKit 仍保留原文。
-- `HighlightToken.range` 使用原文 UTF-16 偏移，嵌套范围按外层到内层输出。macOS 可直接消费这些标记。
-- `ignoreIllegals` 默认开启，适合未写完的片段。传入 `false` 可匹配 HighlighterSwift 3.1.0 的默认行为，遇到语法标记为非法的内容会让整段退回纯文本。
-- iOS 提供 highlight.js Base16 Default Light 和 Default Dark 的主作用域颜色。背景色由调用方通过 `HighlightPalette.backgroundColor` 读取。复杂 CSS 选择器、段落样式和其他主题未实现。
-- 单实例串行扫描，按需编译正则，默认缓存 12 种语法。用 `maximumCachedLanguages` 调整上限，或调用 `clearCache()` 释放缓存。不会缓存代码正文或渲染结果。
+Add the product to your target's dependencies.
 
-## 范围与限制
-
-语法来自 [highlight.js 11.13.0](https://github.com/highlightjs/highlight.js/releases/tag/11.13.0)。离线导出编译后的模式图、关键词、捕获组及回调类型。Swift 执行状态栈和条件回调。加载语法时，共享扫描器识别无需捕获组的标识符、固定符号、空白和转义等规则，直接按 UTF-16 查找。其余规则仍交由 Foundation 的 ICU 正则处理。每个表达式复用尚未消费的匹配位置。
-
-调用方需指定代码语言。部分内嵌语法会按上游规则自动选择子语言。每次调用重新处理完整字符串。长文本建议放在后台队列，外层应限制单次输入大小。包含嵌套和停滞保护，单次正则搜索没有硬超时。ECMAScript 和 ICU 语义有差异，当前测试通过不能保证任意输入等价。
-
-## 验证
-
-```sh
-swift test -c release
-Tools/check.sh
+```swift
+.product(name: "SyntaxHighlightKit", package: "SyntaxHighlightKit")
 ```
 
-第一条只需 Swift，未指定语料路径时会跳过上游语料测试。第二条需要 macOS、Node 20+、npm、curl 和网络，安装锁定的开发依赖，校验上游源码归档的 SHA-256，重新生成规则及测试数据，执行完整 Release 测试。也可通过 `HLJS_ARCHIVE` 指向已下载的 11.13.0 源码归档绝对路径。已生成的语料可用 `NATIVE_FIXTURES="$PWD/Tools/fixtures.json" swift test -c release` 复测。
+## Render a code block on iOS
 
-## 升级 highlight.js
+Pass the language string from your Markdown parser directly. Reuse the highlighter on one serial queue and apply the resulting text to the view on the main thread.
 
-导出器按正则结构识别可优化的规则。新增关键字通常只影响生成的数据。函数名和参数名规则改变后，如果无法确认分隔符和标识符的关系，就跳过该项优化，交给通用正则路径处理。上游内部编译结构、新回调或 ECMAScript 与 ICU 的语义差异仍可能需要改代码。未知回调会中止导出。
+```swift
+import SyntaxHighlightKit
 
-1. 核对新版本源码归档的 SHA-256，在 `Tests/NativeHighlightTests/Baselines.json` 添加版本记录。用该版 JS 的实际输出确认用例数、非法输入数、标记数量和 Swift 调用标记等预期。另行核对规则总数和扫描器覆盖率。
-2. 运行 `Tools/check.sh <版本号>` 在临时目录验证已登记的版本。例如 `Tools/check.sh 11.12.0` 不会改写当前语法和依赖锁文件。检查失败时先与同版本 JS 对照，确认差异来自上游还是移植。
-3. 正式升级时更新 `Tools/package.json` 中的 highlight.js 和 @highlightjs/cdn-assets 精确版本，更新 npm 锁文件。执行 `Tools/check.sh` 重新生成随包语法，检查差异、更新第三方说明并复测性能与颜色。
+let highlighter = Highlighter()
+highlighter.setTheme(.github)
+highlighter.ignoreIllegals = true
 
-[两个版本的测试记录](Benchmarks/Results/versions.txt)
+let code = "const price = 42"
+let text = highlighter.highlight(code, as: "js")
+let background = highlighter.theme.themeBackgroundColour
+```
 
-[真机性能和兼容性报告](Benchmarks/Results/index.html) · [复测说明](Benchmarks/README.md) · [第三方说明](THIRD_PARTY.md)
+- `Highlighter()` always returns an instance. It starts with `.defaultLight`. Set `ignoreIllegals` to `true` for unfinished code.
+- Use `setTheme(.githubDark)` for compile-time selection or `setTheme("github-dark", withFont: "Courier", ofSize: 15)` for preferences. An unknown name returns `false` and keeps the current theme. Enumerate choices with `HighlightPalette.allCases` or `availableThemes()`.
+- An unrecognized language returns `nil` when the registry is available. A grammar loading failure preserves the original text with the base style. Omitting the language triggers automatic detection, which can be expensive.
+
+### Migrating from HighlighterSwift
+
+Change the dependency and import, then remove optional binding or force unwrapping from `Highlighter()`. The UIKit adapter accepts the 249 theme names bundled with HighlighterSwift 3.1.0. It supports line numbers, fonts, paragraph spacing and theme changes. Both values of `doFastRender` use the native renderer. HTML rendering, arbitrary CSS, and subclassing the original wrapper are outside its scope. [Theme comparison and known differences](Benchmarks/Themes/README.md).
+
+## Read tokens on iOS and macOS
+
+```swift
+import Foundation
+import SyntaxHighlightKit
+
+let engine = try NativeHighlighter()
+let code = "print('你好 👋')"
+let tokens = try engine.tokens(for: code, language: "py")
+for token in tokens {
+    print(token.scope, (code as NSString).substring(with: token.range))
+}
+```
+
+Ranges are UTF-16 offsets into the original string. Outer scopes precede nested ones. `engine.languages` lists canonical names and `engine.canonicalLanguage(_:)` resolves aliases. Unknown languages produce an empty token list. The engine defaults to permissive parsing and serializes scans per instance. It caches up to 12 grammars by default. Use `maximumCachedLanguages` to tune that limit or `clearCache()` to release the cached grammars.
+
+## Stream a Markdown fence
+
+Create one stream per code block. Pass only the newly arrived text to each call. Each result represents the entire block so far.
+
+```swift
+import SyntaxHighlightKit
+
+let engine = try NativeHighlighter()
+let block = HighlightStream(engine: engine, language: "python")
+let first = try block.append("def price")
+let second = try block.append("(n):\n    return n * 2")
+let finalTokens = try block.finish()
+```
+
+On iOS call `appendAttributedString(_:palette:font:)` in place of `append(_:)` to receive a complete attributed string. To change the theme, pass an empty chunk with the new palette. Use the stream on one serial queue. A successful `finish()` rescans the full input, returns final tokens and resets the stream. Start a new stream for edits or a language change.
+
+Swift, Python, JavaScript, TypeScript, JSON, Java, Kotlin, Go, SQL and Bash can reuse a parsed prefix. Other languages rescan the entire block. Long lines and incomplete constructs can still require extensive rescanning. Run large inputs off the main thread. ICU and ECMAScript regular expressions differ, so matching the test corpus cannot guarantee identical results for every input.
+
+## Development and results
+
+Run `swift test -c release` on macOS. The two corpus tests require fixtures. [Tools/README.md](Tools/README.md) covers full verification, regeneration and upgrades. Node.js is used only by development tools.
+
+| Check | What it compares |
+| --- | --- |
+| [Grammar fixtures](Tests/SyntaxHighlightKitTests/CompatibilityTests.swift) | 912 upstream samples across 194 languages, including strict parsing |
+| [Streaming tests](Tests/SyntaxHighlightKitTests/StreamingTests.swift) | 18,075 prefixes against full rescans across the ten incremental languages |
+| [Theme checks](Benchmarks/Themes/README.md) | 249 palettes across seven code samples, with known color and weight differences |
+
+The [device measurements](Benchmarks/Streaming/README.md) include timing, memory, package size and raw data. Open the [HTML report](Benchmarks/Streaming/Results/index.html) locally after cloning. These historical runs used a two-theme build. The default SwiftPM product ships compressed grammar resources. [Generated Swift variants](Benchmarks/Codegen/README.md) are separate experiments.
+
+## License
+
+[BSD 3-Clause](LICENSE). See [third-party materials](THIRD_PARTY.md), [notices](NOTICE.txt) and [theme credits and licenses](THEME_NOTICES.md) for the bundled data.

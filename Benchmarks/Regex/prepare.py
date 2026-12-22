@@ -7,7 +7,7 @@ import tempfile
 import zlib
 
 root = pathlib.Path(__file__).resolve().parents[2]
-src = root / "Sources/NativeHighlight"
+src = root / "Sources/SyntaxHighlightKit"
 bench = root / "Benchmarks"
 grammars = src / "Grammars"
 with tempfile.TemporaryDirectory() as tmp:
@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as tmp:
             lookup = 'Bundle.module.url(forResource: name, withExtension: "nh", subdirectory: "Grammars")'
             body = body.replace(
                 lookup,
-                'Optional(URL(fileURLWithPath: "Sources/NativeHighlight/Grammars/" + name + ".nh"))',
+                'Optional(URL(fileURLWithPath: "Sources/SyntaxHighlightKit/Grammars/" + name + ".nh"))',
             )
         if file.name == "ScannerSession.swift":
             anchor = "if let scanner = characterRules[key] {"

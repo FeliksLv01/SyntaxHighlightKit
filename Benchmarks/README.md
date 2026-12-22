@@ -1,4 +1,15 @@
-# 真机复测
+# 基准测试与复测
+
+本目录保留实验源码、测量数据和本地 HTML 报告。克隆后可在浏览器打开各组的 `Results/index.html`。[工具说明](../Tools/README.md)列出重建命令。下列真机性能和体积报告来自双主题构建，当前 249 主题版的对照仅用于验证样式。
+
+| 实验 | 方法与数据 |
+| --- | --- |
+| 全量高亮、正则和内存 | [真机报告](Results/index.html) · [原始数据](Results/) |
+| 全量与流式追加、JS 与 Tree-sitter、应用体积 | [实验方法](Streaming/README.md) · [报告](Streaming/Results/index.html) · [原始数据](Streaming/Results/) |
+| 语法存储和 Swift 代码生成 | [实验方法](Codegen/README.md) · [报告](Codegen/Results/index.html) · [原始数据](Codegen/Results/) |
+| 249 款主题兼容性 | [比较方法和已知差异](Themes/README.md) |
+
+## 真机复测
 
 [打开 2026-12-22 的报告](Results/index.html)。下列工程仅供测试，不在 SwiftPM 产品依赖中。需要 macOS、Xcode、XcodeGen、Python 3、iPhone 和签名团队。先在包根目录运行 `Tools/check.sh`，再进入本目录。设置 `DEV` 为目标设备标识、`TEAM` 为签名团队、`BID` 为可用的测试应用标识。两款测试应用共用该标识，安装下一款时会覆盖前一款。
 

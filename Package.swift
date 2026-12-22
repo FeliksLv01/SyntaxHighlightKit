@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "NativeHighlight",
+    name: "SyntaxHighlightKit",
     platforms: [.iOS(.v15), .macOS(.v12)],
-    products: [.library(name: "NativeHighlight", targets: ["NativeHighlight"])],
+    products: [.library(name: "SyntaxHighlightKit", targets: ["SyntaxHighlightKit"])],
     targets: [
-        .target(name: "NativeHighlight", resources: [.copy("Grammars")]),
-        .testTarget(name: "NativeHighlightTests", dependencies: ["NativeHighlight"], resources: [.copy("Baselines.json")])
+        .target(name: "SyntaxHighlightKit", resources: [.copy("Grammars")]),
+        .testTarget(name: "SyntaxHighlightKitTests", dependencies: ["SyntaxHighlightKit"], resources: [.copy("Baselines.json")])
     ]
 )

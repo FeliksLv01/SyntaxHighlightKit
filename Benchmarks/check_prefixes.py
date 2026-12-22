@@ -3,8 +3,16 @@
 import json, subprocess, pathlib, tempfile, sys
 
 previous = pathlib.Path(sys.argv[1]).resolve()
-if not (previous / "Sources/NativeHighlight/Grammars/registry.nh").is_file():
-    raise SystemExit("Expected the previous NativeHighlight source directory")
+
+
+def source_directory(root):
+    # Historical checkouts may use a different module name.
+    registry = next(root.glob("Sources/*/Grammars/registry.nh"), None)
+    if registry is None:
+        raise SystemExit(f"No grammar registry in {root}")
+    return registry.parent.parent
+
+
 temp = tempfile.TemporaryDirectory()
 o = pathlib.Path(temp.name)
 samples = []
@@ -37,10 +45,11 @@ versions = [("before", previous), ("after", pathlib.Path.cwd())]
 for name, root in versions:
     d = o / name
     d.mkdir(exist_ok=True)
-    for f in (root / "Sources/NativeHighlight").glob("*.swift"):
+    source = source_directory(root)
+    for f in source.glob("*.swift"):
         s = f.read_text().replace(
             'Bundle.module.url(forResource: name, withExtension: "nh", subdirectory: "Grammars")',
-            'Optional(URL(fileURLWithPath:"Sources/NativeHighlight/Grammars/"+name+".nh"))',
+            f'Optional(URL(fileURLWithPath:"{source.relative_to(root)}/Grammars/"+name+".nh"))',
         )
         (d / f.name).write_text(s)
     (d / "main.swift").write_text("""import Foundation

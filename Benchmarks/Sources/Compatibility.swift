@@ -1,6 +1,6 @@
 import UIKit
-import Highlighter
-import NativeHighlight
+import class Highlighter.Highlighter
+import SyntaxHighlightKit
 
 private struct Item: Decodable {
     struct Expected: Decodable {

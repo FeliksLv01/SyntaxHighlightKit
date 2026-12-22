@@ -1,6 +1,6 @@
 import UIKit
-import Highlighter
-import NativeHighlight
+import class Highlighter.Highlighter
+import SyntaxHighlightKit
 import Darwin
 
 struct Footprint {

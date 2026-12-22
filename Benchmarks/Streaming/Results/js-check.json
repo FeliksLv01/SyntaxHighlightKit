@@ -1,0 +1,164 @@
+[
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "swift-40-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 227
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "swift-40-1",
+    "legacy": false,
+    "missing": 0,
+    "n": 679
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "swift-40-7",
+    "legacy": false,
+    "missing": 0,
+    "n": 97
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "swift-200-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 1143
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "python-40-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 211
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "javascript-40-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 211
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "typescript-40-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 253
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "json-40-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 166
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "java-40-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 205
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "kotlin-40-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 213
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "go-40-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 203
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "sql-40-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 237
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "bash-40-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 171
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "swift-plain-3",
+    "legacy": false,
+    "missing": 0,
+    "n": 250
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "swift-edge-1",
+    "legacy": false,
+    "missing": 0,
+    "n": 66
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "javascript-edge-1",
+    "legacy": false,
+    "missing": 0,
+    "n": 72
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "json-edge-1",
+    "legacy": false,
+    "missing": 0,
+    "n": 40
+  },
+  {
+    "changed": 0,
+    "color": 0,
+    "finalEqual": true,
+    "key": "python-edge-1",
+    "legacy": false,
+    "missing": 0,
+    "n": 51
+  }
+]

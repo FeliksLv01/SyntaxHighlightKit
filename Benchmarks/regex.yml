@@ -9,7 +9,7 @@ targets:
     sources: [Regex/App.swift, Regex/RegexProbe.swift, regex.json]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.felikslv01.NativeHighlightBench
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.felikslv01.SyntaxHighlightKitBench
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
