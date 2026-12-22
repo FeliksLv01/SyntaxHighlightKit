@@ -16,10 +16,10 @@ The Swift package includes grammar tables derived from [highlight.js 11.13.0](ht
 
 ## Installation
 
-Requires Swift 5.9 or later and iOS 15+ or macOS 12+. In Xcode, add `https://github.com/FeliksLv01/SyntaxHighlightKit.git` and select the **SyntaxHighlightKit** product. Choose version 0.1.0 up to the next minor version. For a Swift package, add this entry under `dependencies` in `Package.swift`.
+Requires Swift 5.9 or later and iOS 15+ or macOS 12+. In Xcode, add `https://github.com/FeliksLv01/SyntaxHighlightKit.git` and select the **SyntaxHighlightKit** product. Choose version 0.1.1 up to the next minor version. For a Swift package, add this entry under `dependencies` in `Package.swift`.
 
 ```swift
-.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.1.0"))
+.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.1.1"))
 ```
 
 Add the product to your target's dependencies.
@@ -134,4 +134,4 @@ The default SwiftPM product ships compressed grammar resources. [Generated Swift
 
 ## License
 
-[BSD 3-Clause](LICENSE). See [third-party materials](THIRD_PARTY.md), [notices](NOTICE.txt) and [theme credits and licenses](THEME_NOTICES.md) for the bundled data.
+SyntaxHighlightKit’s original code is available under the [MIT License](LICENSE). The bundled highlight.js grammars retain the [BSD 3-Clause license](ThirdPartyLicenses/highlight.js.txt) and [copyright notice](NOTICE.txt). See [theme licenses](THEME_NOTICES.md) and [third-party materials](THIRD_PARTY.md) for other terms.

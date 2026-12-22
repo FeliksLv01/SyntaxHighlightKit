@@ -1,6 +1,8 @@
 # Third-party materials
 
-The compressed grammar tables in `Sources/SyntaxHighlightKit/Grammars` are derived from [highlight.js 11.13.0](https://github.com/highlightjs/highlight.js/tree/11.13.0). The scanner follows the upstream highlighting algorithm. Keep the upstream BSD 3-Clause [license](LICENSE) and [notice](NOTICE.txt) when redistributing these materials.
+The [MIT License](LICENSE) covers original SyntaxHighlightKit code. The following third-party materials retain their own licenses.
+
+The compressed grammar tables in `Sources/SyntaxHighlightKit/Grammars` are derived from [highlight.js 11.13.0](https://github.com/highlightjs/highlight.js/tree/11.13.0). The scanner follows the upstream highlighting algorithm. Keep the upstream BSD 3-Clause [license](ThirdPartyLicenses/highlight.js.txt) and [notice](NOTICE.txt) when redistributing these materials.
 
 The 249 palettes were generated offline from CSS bundled with [HighlighterSwift 3.1.0](https://github.com/smittytone/HighlighterSwift/tree/3.1.0/Sources/Assets/styles). See [theme credits, notices and license terms](THEME_NOTICES.md) for the individual styles. Keep this file and the theme notices with redistributions.
 

@@ -14,10 +14,10 @@
 
 ## 快速开始
 
-支持 Swift 5.9 及以上版本、iOS 15+ 和 macOS 12+。用 Xcode 添加 `https://github.com/FeliksLv01/SyntaxHighlightKit.git`，选择从 `0.1.0` 起的下一个次要版本范围，并链接 `SyntaxHighlightKit` 产品。也可在 `Package.swift` 的依赖列表中添加以下声明。
+支持 Swift 5.9 及以上版本、iOS 15+ 和 macOS 12+。用 Xcode 添加 `https://github.com/FeliksLv01/SyntaxHighlightKit.git`，选择从 `0.1.1` 起的下一个次要版本范围，并链接 `SyntaxHighlightKit` 产品。也可在 `Package.swift` 的依赖列表中添加以下声明。
 
 ```swift
-.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.1.0"))
+.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.1.1"))
 ```
 
 在使用它的 target 依赖列表中添加产品。
@@ -132,4 +132,4 @@ iPhone 12 · iOS 27.2 · Release。输入为 200 行 Swift 代码，流式测试
 
 在 macOS 上运行 `swift test -c release`。未指定语料路径时会跳过两个语料测试。[脚本说明](Tools/README.md)介绍如何生成语料并执行完整测试。已对照 highlight.js 11.13.0 的 912 份上游语料，并用 18,075 个追加前缀对比增量和全量结果。[主题测试](Benchmarks/Themes/README.md)记录了与 HighlighterSwift 的差异。
 
-项目使用 [BSD 3-Clause](LICENSE)。随包数据的来源和许可见[第三方说明](THIRD_PARTY.md)、[版权声明](NOTICE.txt)和[主题许可](THEME_NOTICES.md)。
+SyntaxHighlightKit 的原创代码采用 [MIT 许可](LICENSE)。随包分发的 highlight.js 语法表保留 [BSD 3-Clause 许可](ThirdPartyLicenses/highlight.js.txt)和[版权声明](NOTICE.txt)。其他资源的条款见[主题许可](THEME_NOTICES.md)和[第三方说明](THIRD_PARTY.md)。
