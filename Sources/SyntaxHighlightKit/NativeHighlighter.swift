@@ -88,7 +88,7 @@ public final class NativeHighlighter: @unchecked Sendable {
             guard let name = canonicalLanguage(id) else { continue }
             let grammar = try grammar(name)
             do {
-                let scan = ScannerSession(self, grammar: grammar, source: source, depth: depth, strict: true)
+                let scan = ScannerSession(self, grammar: grammar, source: source, depth: depth, strict: true, scoring: true)
                 let result = try scan.run()
                 if result.score > (best?.1.score ?? 0) ||
                     (result.score == best?.1.score && bestGrammar?.superset == name) {

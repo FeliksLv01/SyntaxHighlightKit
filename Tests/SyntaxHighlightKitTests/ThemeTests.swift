@@ -68,7 +68,7 @@ final class ThemeTests: XCTestCase {
             XCTAssertTrue(try engine.attributedString(for: code, language: "swift").isEqual(to: original))
         }
 
-        func testNumberingAndAutodetect() {
+        func testNumberingAndAutodetect() throws {
             let h = Highlighter()
             var numbers = LineNumberData()
             XCTAssertEqual(h.highlight("a", as: "swift", lineNumbering: numbers)?.string, "1  a\n")
@@ -81,7 +81,10 @@ final class ThemeTests: XCTestCase {
             numbers.separator = "|"
             XCTAssertEqual(h.highlight("👋\nβ", as: "swift", lineNumbering: numbers)?.string, "008|👋\n009|β\n")
             let json = "{\"count\": true}"
-            XCTAssertEqual(h.highlight(json)?.string, json)
+            let automatic = try XCTUnwrap(h.highlight(json))
+            XCTAssertEqual(automatic.string, json)
+            XCTAssertTrue(automatic.isEqual(to: try XCTUnwrap(h.highlight(json, as: "json"))))
+            XCTAssertNil(h.highlight(json, as: "unknown-language"))
         }
     #endif
 }

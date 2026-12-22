@@ -27,14 +27,14 @@ NATIVE_FIXTURES="$PWD/Tools/fixtures.json" swift test -c release
 
 The first command installs locked npm dependencies with lifecycle scripts disabled. It downloads the source archive for the version in [package.json](package.json), checks its SHA-256 against [Baselines.json](../Tests/SyntaxHighlightKitTests/Baselines.json), runs the optimizer checks and regenerates the grammar resources. To reuse an archive, set `HLJS_ARCHIVE` to the absolute path of the matching GitHub tag tarball. npm still needs a populated cache or network access.
 
-The last command reruns the corpus tests without regenerating files. Check the output for `MATCHED` (token scopes and ranges against highlight.js) and `STREAM` (sample count and number of prefixes compared with full scans). If a checksum fails, check the source and version before updating a baseline.
+The last command reruns the corpus tests without regenerating files. Check the output for `MATCHED` (token scopes and ranges against highlight.js), `AUTODETECT` (language, relevance and UTF-16 token ranges against `highlightAuto`), and `STREAM` (sample count and number of prefixes compared with full scans). If a checksum fails, check the source and version before updating a baseline.
 
 | File | Responsibility |
 | --- | --- |
 | [export.cjs](export.cjs) | Compile upstream language definitions, translate patterns and callbacks, then write `Grammars/registry.nh` and a raw DEFLATE JSON table per language. |
 | [boundaries.cjs](boundaries.cjs), [literals.cjs](literals.cjs), [name-hints.cjs](name-hints.cjs), [resume.cjs](resume.cjs) | Analyze ECMAScript patterns for optimizations and candidate stream restart points. |
 | [optimizer.test.cjs](optimizer.test.cjs) | Exercise optimized patterns and fallback cases. |
-| [fixtures.cjs](fixtures.cjs) | Run the upstream markup and detection samples in both parsing modes and write `Tools/fixtures.json`. The driver also copies that file to `Benchmarks/fixtures.json`. |
+| [fixtures.cjs](fixtures.cjs) | Run the upstream markup and detection samples in both parsing modes, capture automatic results for the detection suite, and write `Tools/fixtures.json`. The driver also copies that file to `Benchmarks/fixtures.json`. |
 | [control.cjs](control.cjs) | Create a benchmark-only HighlighterSwift copy using the matched JS version. See the [device instructions](../Benchmarks/README.md). |
 
 ### Evaluate an upstream release

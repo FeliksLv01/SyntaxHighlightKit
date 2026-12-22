@@ -44,6 +44,8 @@ final class ScannerSession {
     let characterRules: [CharacterRule?]
     let depth: Int
     let strict: Bool
+    // Detection can start at any nesting depth. Explicit scans only need tokens.
+    private let scoring: Bool
     var links: LinkPositions?
     private var result = ScanResult()
     private var frames: [Frame] = []
@@ -53,7 +55,7 @@ final class ScannerSession {
     private var length: Int { units.count }
     private var top: Mode { grammar.modes[frames[frames.count - 1].index] }
 
-    init(_ engine: NativeHighlighter, grammar: Grammar, source: String, depth: Int, strict: Bool) {
+    init(_ engine: NativeHighlighter, grammar: Grammar, source: String, depth: Int, strict: Bool, scoring: Bool = false) {
         self.engine = engine
         self.grammar = grammar
         self.source = source
@@ -62,6 +64,7 @@ final class ScannerSession {
         characterRules = grammar.characterRules
         self.depth = depth
         self.strict = strict
+        self.scoring = scoring
         lookahead = Array(repeating: nil, count: grammar.patterns.count)
         exhausted = Array(repeating: false, count: grammar.patterns.count)
     }
@@ -94,7 +97,7 @@ final class ScannerSession {
             let raw = text.substring(with: r)
             let word = grammar.insensitive ? raw.lowercased() : raw
             guard let scope = set.words[word] else { return }
-            if depth > 0 && hits[word, default: 0] < 7 {
+            if scoring && hits[word, default: 0] < 7 {
                 hits[word, default: 0] += 1
                 result.score += set.scores[word] ?? 1
             }
@@ -127,8 +130,10 @@ final class ScannerSession {
         let part = text.substring(with: range)
         let name: String
         let child: ScanResult
+        let scoreChild = scoring && mode.relevance > 0
         if let sub = mode.sub, let id = engine.canonicalLanguage(sub) {
-            let session = ScannerSession(engine, grammar: try engine.grammar(id), source: part, depth: depth + 1, strict: false)
+            let session = ScannerSession(engine, grammar: try engine.grammar(id), source: part,
+                                         depth: depth + 1, strict: false, scoring: scoreChild)
             name = sub
             child = try session.run(continuing: continuations[sub])
             continuations[sub] = session.frames
@@ -137,7 +142,7 @@ final class ScannerSession {
         } else {
             return
         }
-        if mode.relevance > 0 { result.score += child.score }
+        if scoreChild { result.score += child.score }
         emit("language:" + name, range)
         for token in child.tokens {
             emit(token.scope, NSRange(location: pending + token.range.location, length: token.range.length))
@@ -192,7 +197,7 @@ final class ScannerSession {
         var closest: Match?
         for rule in top.rules.dropFirst(skipping) {
             let key = rule.pattern
-            if exhausted[key] || (depth == 0 && rule.relevanceOnly == true) { continue }
+            if exhausted[key] || (!scoring && rule.relevanceOnly == true) { continue }
             let hit: SearchHit
             if let previous = lookahead[key], previous.range.location >= index {
                 hit = previous
@@ -267,7 +272,7 @@ final class ScannerSession {
         }
         while frames.count > index {
             let mode = top
-            if mode.skip != true && mode.sub == nil && mode.auto == nil { result.score += mode.relevance }
+            if scoring && mode.skip != true && mode.sub == nil && mode.auto == nil { result.score += mode.relevance }
             close(frames.removeLast(), at: pending)
         }
         if let starts = endMode.starts { try open(starts, at: pending) }

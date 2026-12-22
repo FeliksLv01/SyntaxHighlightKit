@@ -38,7 +38,12 @@ for (const suite of ['markup', 'detect']) {
       const name = [suite, language, file].join('/')
       const tokens = reference(code, language, hljs.highlight(code, { language, ignoreIllegals: true }))
       if (!strict.illegal) assert.deepEqual(reference(code, language, strict), tokens, name)
-      cases.push({ illegal: !!strict.illegal, name, language, code, tokens })
+      const item = { illegal: !!strict.illegal, name, language, code, tokens }
+      if (suite === 'detect') {
+        const best = hljs.highlightAuto(code)
+        item.automatic = { language: best.language, score: best.relevance, tokens: reference(code, best.language, best) }
+      }
+      cases.push(item)
     }
   }
 }

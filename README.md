@@ -16,10 +16,10 @@ The Swift package includes grammar tables derived from [highlight.js 11.13.0](ht
 
 ## Installation
 
-Requires Swift 5.9 or later and iOS 15+ or macOS 12+. In Xcode, add `https://github.com/FeliksLv01/SyntaxHighlightKit.git` and select the **SyntaxHighlightKit** product. Choose version 0.1.1 up to the next minor version. For a Swift package, add this entry under `dependencies` in `Package.swift`.
+Requires Swift 5.9 or later and iOS 15+ or macOS 12+. In Xcode, add `https://github.com/FeliksLv01/SyntaxHighlightKit.git` and select the **SyntaxHighlightKit** product. Choose version 0.1.2 up to the next minor version. For a Swift package, add this entry under `dependencies` in `Package.swift`.
 
 ```swift
-.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.1.1"))
+.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.1.2"))
 ```
 
 Add the product to your target's dependencies.
@@ -46,7 +46,7 @@ let background = highlighter.theme.themeBackgroundColour
 
 - `Highlighter()` always returns an instance. It starts with `.defaultLight`. Set `ignoreIllegals` to `true` for unfinished code.
 - Use `setTheme(.githubDark)` for compile-time selection or `setTheme("github-dark", withFont: "Courier", ofSize: 15)` for preferences. An unknown name returns `false` and keeps the current theme. Enumerate choices with `HighlightPalette.allCases` or `availableThemes()`.
-- An unrecognized language returns `nil` when the registry is available. A grammar loading failure preserves the original text with the base style. Omitting the language triggers automatic detection, which can be expensive.
+- An unrecognized language returns `nil` when the registry is available. A grammar loading failure preserves the original text with the base style. Omitting the language scores eligible languages, which can be expensive. Specifying a language skips top-level scoring. Embedded content can still trigger its own detection.
 
 ### Follow the iOS appearance
 
@@ -127,6 +127,7 @@ Run `swift test -c release` on macOS. The two corpus tests require fixtures. [To
 | Check | What it compares |
 | --- | --- |
 | [Grammar fixtures](Tests/SyntaxHighlightKitTests/CompatibilityTests.swift) | 912 upstream samples across 194 languages, including strict parsing |
+| [Automatic detection](Tests/SyntaxHighlightKitTests/AutomaticDetectionTests.swift) | Language, relevance score and token ranges against highlight.js on 199 of those samples |
 | [Streaming tests](Tests/SyntaxHighlightKitTests/StreamingTests.swift) | 18,075 prefixes against full rescans across the ten incremental languages |
 | [Theme checks](Benchmarks/Themes/README.md) | 249 palettes across seven code samples, with known color and weight differences |
 

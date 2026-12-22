@@ -21,7 +21,15 @@ final class CompatibilityTests: XCTestCase {
         let language: String
         let code: String
         let tokens: [Span]
+        let automatic: Detection?
     }
+
+    struct Detection: Decodable {
+        let language: String?
+        let score: Double
+        let tokens: [Span]
+    }
+
     struct Span: Decodable, Equatable {
         let scope: String
         let location: Int
@@ -58,6 +66,18 @@ final class CompatibilityTests: XCTestCase {
         XCTAssertEqual(fixtures.reduce(0) { $0 + $1.tokens.count }, baseline.tokens)
         XCTAssertEqual(Set(fixtures.compactMap { engine.canonicalLanguage($0.language) }), Set(engine.languages))
         XCTAssertEqual(fixtures.filter { $0.illegal }.count, baseline.illegal)
+        // Keep all candidates warm during the corpus run. Production cache limits are unchanged.
+        let detector = try NativeHighlighter(maximumCachedLanguages: engine.languages.count)
+        let samples = fixtures.filter { $0.name.hasPrefix("detect/") }
+        XCTAssertFalse(samples.isEmpty)
+        for item in samples {
+            let expected = try XCTUnwrap(item.automatic, "Regenerate fixtures with Tools/check.sh: " + item.name)
+            let best = try detector.detect(item.code, candidates: [], depth: 0)
+            XCTAssertEqual(best?.0, expected.language, item.name)
+            XCTAssertEqual(best?.1.score ?? 0, expected.score, accuracy: 1e-9, item.name)
+            XCTAssertTrue((best?.1.tokens ?? []).map(Span.init) == expected.tokens, "Automatic tokens: " + item.name)
+        }
+        print("AUTODETECT \(samples.count) samples")
         var failures = 0
         var languages = Set<String>()
         for item in fixtures {
