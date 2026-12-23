@@ -88,17 +88,17 @@ final class SyntaxHighlighterTests: XCTestCase {
         }
     }
 
-    #if canImport(UIKit)
+    #if canImport(UIKit) || canImport(AppKit)
         func testAttributedStringKeepsOriginalTextAndFont() throws {
             let h = try SyntaxHighlighter()
             let source = "let s = \"<&>👋\" // comment"
-            let font = UIFont.monospacedSystemFont(ofSize: 15, weight: .regular)
+            let font = HighlightFont.monospacedSystemFont(ofSize: 15, weight: .regular)
             let light = try h.attributedString(for: source, language: "swift", font: font)
             let dark = try h.attributedString(for: source, language: "swift", palette: .defaultDark, font: font)
             XCTAssertEqual(Array(light.string.utf8), Array(source.utf8))
-            XCTAssertEqual(light.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, font)
-            XCTAssertNotEqual(light.attribute(.foregroundColor, at: light.length - 1, effectiveRange: nil) as? UIColor,
-                              dark.attribute(.foregroundColor, at: dark.length - 1, effectiveRange: nil) as? UIColor)
+            XCTAssertEqual(light.attribute(.font, at: 0, effectiveRange: nil) as? HighlightFont, font)
+            XCTAssertNotEqual(light.attribute(.foregroundColor, at: light.length - 1, effectiveRange: nil) as? HighlightColor,
+                              dark.attribute(.foregroundColor, at: dark.length - 1, effectiveRange: nil) as? HighlightColor)
         }
     #endif
 }

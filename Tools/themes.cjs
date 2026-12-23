@@ -79,7 +79,7 @@ for (const file of files) {
 
 const code = ['public enum HighlightPalette: String, CaseIterable, Sendable {']
 for (const [id, name] of names) code.push('    case ' + id + ' = "' + name + '"')
-code.push('}', '', '#if canImport(UIKit)', 'extension HighlightPalette {',
+code.push('}', '', '#if canImport(UIKit) || canImport(AppKit)', 'extension HighlightPalette {',
   '    var styles: PaletteStyles {', '        switch self {')
 for (const id of names.keys()) code.push('        case .' + id + ': return BuiltinStyles.' + id)
 code.push('        }', '    }', '}', '', 'private enum BuiltinStyles {', ...tables, '}', '#endif', '')

@@ -250,7 +250,7 @@ public enum HighlightPalette: String, CaseIterable, Sendable {
     case zenburn = "zenburn"
 }
 
-#if canImport(UIKit)
+#if canImport(UIKit) || canImport(AppKit)
 extension HighlightPalette {
     var styles: PaletteStyles {
         switch self {

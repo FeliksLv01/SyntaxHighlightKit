@@ -2,6 +2,8 @@ import SyntaxHighlightKit
 import XCTest
 #if canImport(UIKit)
     import UIKit
+#elseif canImport(AppKit)
+    import AppKit
 #endif
 
 final class ThemeTests: XCTestCase {
@@ -15,11 +17,11 @@ final class ThemeTests: XCTestCase {
         XCTAssertNil(HighlightPalette(rawValue: "../xcode"))
     }
 
-    #if canImport(UIKit)
+    #if canImport(UIKit) || canImport(AppKit)
         func testTypedAndNamedThemesRenderIdentically() throws {
             let highlighter = try SyntaxHighlighter()
             let code = "let price = 42"
-            let font = UIFont(name: "Courier", size: 17) ?? .monospacedSystemFont(ofSize: 17, weight: .regular)
+            let font = HighlightFont(name: "Courier", size: 17) ?? .monospacedSystemFont(ofSize: 17, weight: .regular)
             let typed = try highlighter.attributedString(for: code, language: "swift", palette: .githubDark, font: font)
             let namedPalette = try XCTUnwrap(HighlightPalette(rawValue: "github-dark"))
             let named = try highlighter.attributedString(for: code, language: "swift", palette: namedPalette, font: font)

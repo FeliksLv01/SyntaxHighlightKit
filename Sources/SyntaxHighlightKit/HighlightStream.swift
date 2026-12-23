@@ -85,7 +85,7 @@ public final class HighlightStream {
     private var units = [UInt16]()
     private(set) var checkpoint = 0
     private var stable = [HighlightToken]()
-    #if canImport(UIKit)
+    #if canImport(UIKit) || canImport(AppKit)
         var rendering: StreamRendering?
     #endif
 
@@ -102,7 +102,7 @@ public final class HighlightStream {
         units.append(contentsOf: chunk.utf16)
         do {
             let delta = try highlighter.scanAppend(source, units: units, language: language, from: checkpoint, strict: strict)
-            #if canImport(UIKit)
+            #if canImport(UIKit) || canImport(AppKit)
                 rendering = nil
             #endif
             let result = stable + delta.tokens
@@ -112,7 +112,7 @@ public final class HighlightStream {
         } catch ScanError.illegal {
             checkpoint = 0
             stable.removeAll(keepingCapacity: false)
-            #if canImport(UIKit)
+            #if canImport(UIKit) || canImport(AppKit)
                 rendering = nil
             #endif
             return []
@@ -134,7 +134,7 @@ public final class HighlightStream {
         units.removeAll(keepingCapacity: false)
         checkpoint = 0
         stable.removeAll(keepingCapacity: false)
-        #if canImport(UIKit)
+        #if canImport(UIKit) || canImport(AppKit)
             rendering = nil
         #endif
     }

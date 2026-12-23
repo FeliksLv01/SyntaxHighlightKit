@@ -85,7 +85,7 @@ final class StreamingTests: XCTestCase {
         XCTAssertEqual(try stream.append("let b = 2"), try engine.tokens(for: "let b = 2", language: "swift"))
     }
 
-    #if canImport(UIKit)
+    #if canImport(UIKit) || canImport(AppKit)
         func testRenderingSnapshotsAndStyleChanges() throws {
             let h = try SyntaxHighlighter()
             let stream = HighlightStream(highlighter: h, language: "swift")
@@ -93,7 +93,7 @@ final class StreamingTests: XCTestCase {
             let first = try stream.appendAttributedString(text)
             let second = try stream.appendAttributedString("print(")
             XCTAssertTrue(first.isEqual(to: try h.attributedString(for: text, language: "swift")))
-            let font = UIFont.monospacedSystemFont(ofSize: 18, weight: .medium)
+            let font = HighlightFont.monospacedSystemFont(ofSize: 18, weight: .medium)
             let dark = try stream.appendAttributedString("x)", palette: .defaultDark, font: font)
             XCTAssertTrue(second.isEqual(to: try h.attributedString(for: text + "print(", language: "swift")))
             XCTAssertTrue(dark.isEqual(to: try h.attributedString(for: text + "print(x)", language: "swift",

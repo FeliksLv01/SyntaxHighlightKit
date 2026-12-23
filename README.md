@@ -16,10 +16,10 @@ The Swift package includes grammar tables derived from [highlight.js 11.13.0](ht
 
 ## Installation
 
-Requires Swift 5.9 or later and iOS 15+ or macOS 12+. In Xcode, add `https://github.com/FeliksLv01/SyntaxHighlightKit.git` and select the **SyntaxHighlightKit** product. Choose version 0.2.1 up to the next minor version. For a Swift package, add this entry under `dependencies` in `Package.swift`.
+Requires Swift 5.9 or later and iOS 15+ or macOS 12+. In Xcode, add `https://github.com/FeliksLv01/SyntaxHighlightKit.git` and select the **SyntaxHighlightKit** product. Choose version 0.2.2 up to the next minor version. For a Swift package, add this entry under `dependencies` in `Package.swift`.
 
 ```swift
-.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.2.1"))
+.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.2.2"))
 ```
 
 Add the product to your target's dependencies.
