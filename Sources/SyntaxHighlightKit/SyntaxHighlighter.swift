@@ -9,12 +9,12 @@ public struct HighlightToken: Equatable, Sendable {
     public let range: NSRange
 }
 
-/// Reuse one instance to share compiled grammar tables. Calls on one instance are serialized.
+/// Reuse one instance to share compiled grammar tables. Safe for concurrent calls across threads.
 public final class SyntaxHighlighter: @unchecked Sendable {
     private let registry: Registry
     private let canonicalNames: Set<String>
     private let limit: Int
-    private let lock = NSLock()
+    private let cacheLock = UnfairLock()
     private var cache: [String: (value: Grammar, use: UInt64)] = [:]
     private var clock: UInt64 = 0
     #if canImport(UIKit)
@@ -60,8 +60,6 @@ public final class SyntaxHighlighter: @unchecked Sendable {
             return try automaticTokens(for: source)
         }
         guard let id = canonicalLanguage(language) else { return [] }
-        lock.lock()
-        defer { lock.unlock() }
         return try autoreleasepool {
             do {
                 return try ScannerSession(self, grammar: grammar(id), source: source, depth: 0, strict: !ignoreIllegals).run().tokens
@@ -77,24 +75,20 @@ public final class SyntaxHighlighter: @unchecked Sendable {
 
     func automaticTokens(for source: String) throws -> [HighlightToken] {
         guard !source.isEmpty else { return [] }
-        lock.lock()
-        defer { lock.unlock() }
         return try autoreleasepool {
             try detect(source, candidates: [], depth: 0)?.1.tokens ?? []
         }
     }
 
     public func clearCache() {
-        lock.lock()
-        defer { lock.unlock() }
-        cache.removeAll()
+        cacheLock.withLock {
+            cache.removeAll()
+        }
     }
 
     func scanAppend(_ source: String, units: [UInt16]? = nil, language: String, from start: Int,
                     strict: Bool) throws -> (checkpoint: Int, tokens: [HighlightToken]) {
         guard !source.isEmpty, let id = canonicalLanguage(language) else { return (0, []) }
-        lock.lock()
-        defer { lock.unlock() }
         return try autoreleasepool {
             let grammar = try grammar(id)
             let scanner = ScannerSession(self, grammar: grammar, source: source, units: units, depth: 0, strict: strict)
@@ -104,36 +98,35 @@ public final class SyntaxHighlighter: @unchecked Sendable {
         }
     }
 
-    // Only called within the outer parse lock. Recursive languages share the same registry.
     func grammar(_ id: String) throws -> Grammar {
-        clock &+= 1
-        if let cached = cache[id] {
-            cache[id]?.use = clock
-            return cached.value
-        }
+        if let cached = cachedGrammar(id) { return cached }
         let loaded: Grammar = try loadResource(id)
-        storeGrammar(id, loaded)
-        return loaded
+        return storeGrammar(id, loaded)
     }
 
     private func cachedGrammar(_ id: String) -> Grammar? {
-        guard let cached = cache[id] else { return nil }
-        clock &+= 1
-        cache[id]?.use = clock
-        return cached.value
+        cacheLock.withLock {
+            guard let cached = cache[id] else { return nil }
+            clock &+= 1
+            cache[id]?.use = clock
+            return cached.value
+        }
     }
 
-    private func storeGrammar(_ id: String, _ loaded: Grammar) {
-        if cache[id] != nil {
+    @discardableResult
+    private func storeGrammar(_ id: String, _ loaded: Grammar) -> Grammar {
+        cacheLock.withLock {
             clock &+= 1
+            if let existing = cache[id] {
+                cache[id]?.use = clock
+                return existing.value
+            }
+            if cache.count >= limit, let oldest = cache.min(by: { $0.value.use < $1.value.use }) {
+                cache.removeValue(forKey: oldest.key)
+            }
             cache[id] = (loaded, clock)
-            return
+            return loaded
         }
-        if cache.count >= limit, let oldest = cache.min(by: { $0.value.use < $1.value.use }) {
-            cache.removeValue(forKey: oldest.key)
-        }
-        clock &+= 1
-        cache[id] = (loaded, clock)
     }
 
     func detect(_ source: String, candidates: [String], depth: Int) throws -> (String, ScanResult)? {

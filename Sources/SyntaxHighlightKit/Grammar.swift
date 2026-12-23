@@ -1,4 +1,27 @@
 import Foundation
+import os
+
+/// Lightweight lock compatible with iOS 15+ and macOS 12+ (avoids NSLock ObjC overhead).
+final class UnfairLock: @unchecked Sendable {
+    private let storage: os_unfair_lock_t
+
+    init() {
+        storage = .allocate(capacity: 1)
+        storage.initialize(to: os_unfair_lock())
+    }
+
+    deinit {
+        storage.deinitialize(count: 1)
+        storage.deallocate()
+    }
+
+    @inline(__always)
+    func withLock<T>(_ body: () throws -> T) rethrows -> T {
+        os_unfair_lock_lock(storage)
+        defer { os_unfair_lock_unlock(storage) }
+        return try body()
+    }
+}
 
 struct Registry: Decodable {
     let version: String
@@ -70,7 +93,7 @@ struct Mode: Decodable {
     let skip, excludeBegin, excludeEnd, returnBegin, returnEnd, endsParent, endsWithParent: Bool?
 }
 
-final class Grammar: Decodable {
+final class Grammar: Decodable, @unchecked Sendable {
     let insensitive: Bool
     private(set) var patterns: [String]
     let patternCount: Int
@@ -82,9 +105,10 @@ final class Grammar: Decodable {
     let symbols: Set<String>?
     let superset: String?
     let resume: [String]?
-    private(set) lazy var barriers = resume.map(AppendBarriers.init)
-    private(set) lazy var characterRules = patterns.map { CharacterRule($0, insensitive: insensitive) }
-    private lazy var compiled = [NSRegularExpression?](repeating: nil, count: patternCount)
+    let barriers: AppendBarriers?
+    let characterRules: [CharacterRule?]
+    private var compiled: [NSRegularExpression?]
+    private let regexLock = UnfairLock()
 
     private enum CodingKeys: String, CodingKey {
         case insensitive, patterns, call, parameter, requirements, keywordSets, modes, symbols, superset, resume
@@ -92,8 +116,10 @@ final class Grammar: Decodable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        insensitive = try container.decode(Bool.self, forKey: .insensitive)
+        let insensitive = try container.decode(Bool.self, forKey: .insensitive)
         let decodedPatterns = try container.decode([String].self, forKey: .patterns)
+        let resume = try container.decodeIfPresent([String].self, forKey: .resume)
+        self.insensitive = insensitive
         patterns = decodedPatterns
         patternCount = decodedPatterns.count
         call = try container.decodeIfPresent(Int.self, forKey: .call)
@@ -103,18 +129,28 @@ final class Grammar: Decodable {
         modes = try container.decode([Mode].self, forKey: .modes)
         symbols = try container.decodeIfPresent(Set<String>.self, forKey: .symbols)
         superset = try container.decodeIfPresent(String.self, forKey: .superset)
-        resume = try container.decodeIfPresent([String].self, forKey: .resume)
+        self.resume = resume
+        barriers = resume.map(AppendBarriers.init)
+        characterRules = decodedPatterns.map { CharacterRule($0, insensitive: insensitive) }
+        compiled = [NSRegularExpression?](repeating: nil, count: decodedPatterns.count)
     }
 
     func regex(_ index: Int) throws -> NSRegularExpression {
-        if let cached = compiled[index] { return cached }
+        let state: (regex: NSRegularExpression?, pattern: String) = regexLock.withLock {
+            if let cached = compiled[index] { return (cached, "") }
+            return (nil, patterns[index])
+        }
+        if let cached = state.regex { return cached }
         var options: NSRegularExpression.Options = [.anchorsMatchLines]
         if insensitive { options.insert(.caseInsensitive) }
-        let regex = try NSRegularExpression(pattern: patterns[index], options: options)
-        compiled[index] = regex
-        // Release the raw pattern string once compiled into ICU state.
-        patterns[index] = ""
-        return regex
+        let regex = try NSRegularExpression(pattern: state.pattern, options: options)
+        return regexLock.withLock {
+            if let existing = compiled[index] { return existing }
+            compiled[index] = regex
+            // Release the raw pattern string once compiled into ICU state.
+            patterns[index] = ""
+            return regex
+        }
     }
 }
 
