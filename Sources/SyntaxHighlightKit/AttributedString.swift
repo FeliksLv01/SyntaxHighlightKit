@@ -44,13 +44,17 @@
         }
     }
 
-    extension NativeHighlighter {
+    extension SyntaxHighlighter {
         /// Applies outer styles first, then nested overrides. No HTML round trip.
-        public func attributedString(for source: String, language: String, ignoreIllegals: Bool = true,
+        /// Passing `nil` for `language` scores eligible languages.
+        public func attributedString(for source: String, language: String? = nil, ignoreIllegals: Bool = true,
                                      palette: HighlightPalette = .defaultLight,
-                                     font: UIFont = .monospacedSystemFont(ofSize: 15, weight: .regular)) throws -> NSAttributedString {
-            let tokens = try tokens(for: source, language: language, ignoreIllegals: ignoreIllegals)
-            return Self.render(source, tokens: tokens, palette: palette, font: font)
+                                     font: UIFont = .monospacedSystemFont(ofSize: 15, weight: .regular),
+                                     paragraph: NSParagraphStyle? = nil) throws -> NSAttributedString {
+            try autoreleasepool {
+                let tokens = try tokens(for: source, language: language, ignoreIllegals: ignoreIllegals)
+                return Self.render(source, tokens: tokens, palette: palette, font: font, paragraph: paragraph)
+            }
         }
 
         static func render(_ source: String, tokens: [HighlightToken],
@@ -106,7 +110,7 @@
                 let reuse = old?.palette == palette && old?.font == font && checkpoint >= start
                 let buffer = (reuse ? old : nil) ?? StreamRendering(palette: palette, font: font)
                 rendering = buffer
-                return NativeHighlighter.render(source, tokens: tokens, palette: palette, font: font,
+                return SyntaxHighlighter.render(source, tokens: tokens, palette: palette, font: font,
                                                 reusing: buffer.value, from: reuse ? start : 0)
             }
         }

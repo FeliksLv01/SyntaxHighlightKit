@@ -3,7 +3,7 @@ import XCTest
 
 final class AutomaticDetectionTests: XCTestCase {
     func testKeywordsContributeAtTopLevel() throws {
-        let engine = try NativeHighlighter()
+        let engine = try SyntaxHighlighter()
         let code = "func add(_ a: Int) -> Int { return a + 1 }"
         let best = try XCTUnwrap(engine.detect(code, candidates: ["css", "swift", "kotlin"], depth: 0))
         XCTAssertEqual(best.0, "swift")
@@ -12,7 +12,7 @@ final class AutomaticDetectionTests: XCTestCase {
     }
 
     func testEqualScoresPreserveCandidateOrder() throws {
-        let engine = try NativeHighlighter()
+        let engine = try SyntaxHighlighter()
         for candidates in [["javascript", "cpp"], ["cpp", "javascript"]] {
             let best = try XCTUnwrap(engine.detect("const answer = 1;", candidates: candidates, depth: 0))
             XCTAssertEqual(best.0, candidates[0])
@@ -21,7 +21,7 @@ final class AutomaticDetectionTests: XCTestCase {
     }
 
     func testKeywordLimitIsPerScanAndDoesNotTruncateTokens() throws {
-        let engine = try NativeHighlighter()
+        let engine = try SyntaxHighlighter()
         for count in [12, 1] {
             let code = String(repeating: "SELECT ", count: count)
             let (_, result) = try XCTUnwrap(engine.detect(code, candidates: ["sql"], depth: 0))
@@ -31,7 +31,7 @@ final class AutomaticDetectionTests: XCTestCase {
     }
 
     func testExplicitLanguageSkipsScoringWithoutChangingTokens() throws {
-        let engine = try NativeHighlighter()
+        let engine = try SyntaxHighlighter()
         let code = "// this is a test of the system"
         let (_, detected) = try XCTUnwrap(engine.detect(code, candidates: ["javascript"], depth: 0))
         XCTAssertEqual(detected.score, 2)
@@ -42,7 +42,7 @@ final class AutomaticDetectionTests: XCTestCase {
     }
 
     func testAutomaticTokensUseTheWinnerOrPlainText() throws {
-        let engine = try NativeHighlighter()
+        let engine = try SyntaxHighlighter()
         let code = #"{ "answer": true }"#
         XCTAssertEqual(try engine.automaticTokens(for: code), try engine.tokens(for: code, language: "json"))
         XCTAssertEqual(try engine.automaticTokens(for: ""), [])
@@ -51,7 +51,7 @@ final class AutomaticDetectionTests: XCTestCase {
     }
 
     func testDetectPreservesExistingCacheWhenNoCandidateWins() throws {
-        let engine = try NativeHighlighter(maximumCachedLanguages: 1)
+        let engine = try SyntaxHighlighter(maximumCachedLanguages: 1)
         let swiftGrammar = try engine.grammar("swift")
         XCTAssertNil(try engine.detect("👋", candidates: ["javascript", "python"], depth: 0))
         XCTAssertTrue(try engine.grammar("swift") === swiftGrammar)

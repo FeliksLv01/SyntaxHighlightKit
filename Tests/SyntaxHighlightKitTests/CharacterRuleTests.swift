@@ -4,7 +4,7 @@ import XCTest
 
 final class CharacterRuleTests: XCTestCase {
     func testSharedRulesAgainstICU() throws {
-        let engine = try NativeHighlighter()
+        let engine = try SyntaxHighlighter()
         let samples = [
             "",
             "foo: 1, $value: text, name::item, call  (x) this_is_a_name( a b c1 :: A::)",

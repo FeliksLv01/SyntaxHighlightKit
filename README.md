@@ -16,10 +16,10 @@ The Swift package includes grammar tables derived from [highlight.js 11.13.0](ht
 
 ## Installation
 
-Requires Swift 5.9 or later and iOS 15+ or macOS 12+. In Xcode, add `https://github.com/FeliksLv01/SyntaxHighlightKit.git` and select the **SyntaxHighlightKit** product. Choose version 0.1.3 up to the next minor version. For a Swift package, add this entry under `dependencies` in `Package.swift`.
+Requires Swift 5.9 or later and iOS 15+ or macOS 12+. In Xcode, add `https://github.com/FeliksLv01/SyntaxHighlightKit.git` and select the **SyntaxHighlightKit** product. Choose version 0.2.0 up to the next minor version. For a Swift package, add this entry under `dependencies` in `Package.swift`.
 
 ```swift
-.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.1.3"))
+.package(url: "https://github.com/FeliksLv01/SyntaxHighlightKit.git", .upToNextMinor(from: "0.2.0"))
 ```
 
 Add the product to your target's dependencies.
@@ -30,46 +30,38 @@ Add the product to your target's dependencies.
 
 ## Render a code block on iOS
 
-Pass the language string from your Markdown parser directly. Reuse the highlighter on one serial queue and apply the resulting text to the view on the main thread.
+Pass the language string from your Markdown parser directly. Reuse one `SyntaxHighlighter` instance to share compiled grammar caches, and apply the resulting text to your view on the main thread.
 
 ```swift
 import SyntaxHighlightKit
 
-let highlighter = Highlighter()
-highlighter.setTheme(.github)
-highlighter.ignoreIllegals = true
-
+let highlighter = try SyntaxHighlighter()
 let code = "const price = 42"
-let text = highlighter.highlight(code, as: "js")
-let background = highlighter.theme.themeBackgroundColour
+let text = try highlighter.attributedString(for: code, language: "js", palette: .github)
+let background = HighlightPalette.github.backgroundColor
 ```
 
-- `Highlighter()` always returns an instance. It starts with `.defaultLight`. Set `ignoreIllegals` to `true` for unfinished code.
-- Use `setTheme(.githubDark)` for compile-time selection or `setTheme("github-dark", withFont: "Courier", ofSize: 15)` for preferences. An unknown name returns `false` and keeps the current theme. Enumerate choices with `HighlightPalette.allCases` or `availableThemes()`.
-- An unrecognized language returns `nil` when the registry is available. A grammar loading failure preserves the original text with the base style. Omitting the language scores eligible languages, which can be expensive. Specifying a language skips top-level scoring. Embedded content can still trigger its own detection.
+- Pass a typed `HighlightPalette` case (such as `.githubDark`) or resolve a string name via `HighlightPalette(rawValue: "github-dark")`. Enumerate all 249 built-in themes with `HighlightPalette.allCases`.
+- Unknown or empty language names preserve the original text with the base style. Omitting `language` (passing `nil`) scores eligible languages, which can be expensive. Specifying a language skips top-level scoring; embedded content can still trigger its own detection.
+- `ignoreIllegals` defaults to `true` for unfinished code. Pass `false` for strict mode, where illegal syntax falls back to unstyled text.
 
 ### Follow the iOS appearance
 
-Your view chooses the theme. Call this helper when the label first appears and whenever its interface style changes. Changing the palette leaves previously returned attributed strings unchanged.
+Your view chooses the palette. Call this helper when the label first appears and whenever its interface style changes.
 
 ```swift
 import UIKit
 import SyntaxHighlightKit
 
 @MainActor
-func render(_ code: String, language: String, in label: UILabel, using highlighter: Highlighter) {
-    let dark = label.traitCollection.userInterfaceStyle == .dark
-    highlighter.setTheme(dark ? .githubDark : .github)
-    label.backgroundColor = highlighter.theme.themeBackgroundColour
-    label.attributedText = highlighter.highlight(code, as: language) ?? NSAttributedString(string: code)
+func render(_ code: String, language: String, in label: UILabel, using highlighter: SyntaxHighlighter) throws {
+    let palette: HighlightPalette = label.traitCollection.userInterfaceStyle == .dark ? .githubDark : .github
+    label.backgroundColor = palette.backgroundColor
+    label.attributedText = try highlighter.attributedString(for: code, language: language, palette: palette)
 }
 ```
 
 For an active stream, refresh the existing text with `try block.appendAttributedString("", palette: palette)` and update the view's background with `palette.backgroundColor`.
-
-### Migrating from HighlighterSwift
-
-Change the dependency and import, then remove optional binding or force unwrapping from `Highlighter()`. The UIKit adapter accepts the 249 theme names bundled with HighlighterSwift 3.1.0. It supports line numbers, fonts, paragraph spacing and theme changes. Both values of `doFastRender` use the native renderer. HTML rendering, arbitrary CSS, and subclassing the original wrapper are outside its scope. [Theme comparison and known differences](Benchmarks/Themes/README.md).
 
 ## Read tokens on iOS and macOS
 
@@ -77,15 +69,15 @@ Change the dependency and import, then remove optional binding or force unwrappi
 import Foundation
 import SyntaxHighlightKit
 
-let engine = try NativeHighlighter()
+let highlighter = try SyntaxHighlighter()
 let code = "print('你好 👋')"
-let tokens = try engine.tokens(for: code, language: "py")
+let tokens = try highlighter.tokens(for: code, language: "py")
 for token in tokens {
     print(token.scope, (code as NSString).substring(with: token.range))
 }
 ```
 
-Ranges are UTF-16 offsets into the original string. Outer scopes precede nested ones. `engine.languages` lists canonical names and `engine.canonicalLanguage(_:)` resolves aliases. Unknown languages produce an empty token list. The engine defaults to permissive parsing and serializes scans per instance. It caches up to 12 grammars by default. Use `maximumCachedLanguages` to tune that limit or `clearCache()` to release the cached grammars.
+Ranges are UTF-16 offsets into the original string. Outer scopes precede nested ones. `highlighter.languages` lists canonical names and `highlighter.canonicalLanguage(_:)` resolves aliases. Unknown languages produce an empty token list. `SyntaxHighlighter` defaults to permissive parsing and serializes scans per instance. It caches up to 12 grammars by default. Use `maximumCachedLanguages` to tune that limit or `clearCache()` to release cached grammars (iOS also clears the cache automatically on memory warnings).
 
 ## Stream a Markdown fence
 
@@ -94,8 +86,8 @@ Create one stream per code block. Pass only the newly arrived text to each call.
 ```swift
 import SyntaxHighlightKit
 
-let engine = try NativeHighlighter()
-let block = HighlightStream(engine: engine, language: "python")
+let highlighter = try SyntaxHighlighter()
+let block = highlighter.makeStream(language: "python")
 let first = try block.append("def price")
 let second = try block.append("(n):\n    return n * 2")
 let finalTokens = try block.finish()

@@ -78,7 +78,7 @@ struct AppendBarriers {
 /// One append-only code block. Use from one serial context. Each append
 /// returns a snapshot for the entire prefix. Finishing rechecks it and resets.
 public final class HighlightStream {
-    private let engine: NativeHighlighter
+    private let highlighter: SyntaxHighlighter
     private let language: String
     private let strict: Bool
     private(set) var source = ""
@@ -89,8 +89,8 @@ public final class HighlightStream {
         var rendering: StreamRendering?
     #endif
 
-    public init(engine: NativeHighlighter, language: String, ignoreIllegals: Bool = true) {
-        self.engine = engine
+    public init(highlighter: SyntaxHighlighter, language: String, ignoreIllegals: Bool = true) {
+        self.highlighter = highlighter
         self.language = language
         strict = !ignoreIllegals
     }
@@ -101,7 +101,7 @@ public final class HighlightStream {
         source.append(chunk)
         units.append(contentsOf: chunk.utf16)
         do {
-            let delta = try engine.scanAppend(source, units: units, language: language, from: checkpoint, strict: strict)
+            let delta = try highlighter.scanAppend(source, units: units, language: language, from: checkpoint, strict: strict)
             #if canImport(UIKit)
                 rendering = nil
             #endif
@@ -124,7 +124,7 @@ public final class HighlightStream {
     }
 
     public func finish() throws -> [HighlightToken] {
-        let final = try engine.tokens(for: source, language: language, ignoreIllegals: !strict)
+        let final = try highlighter.tokens(for: source, language: language, ignoreIllegals: !strict)
         reset()
         return final
     }

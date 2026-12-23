@@ -36,7 +36,7 @@ struct Frame {
 }
 
 final class ScannerSession {
-    let engine: NativeHighlighter
+    let engine: SyntaxHighlighter
     let grammar: Grammar
     let source: String
     let text: NSString
@@ -55,7 +55,7 @@ final class ScannerSession {
     private var length: Int { units.count }
     private var top: Mode { grammar.modes[frames[frames.count - 1].index] }
 
-    init(_ engine: NativeHighlighter, grammar: Grammar, source: String,
+    init(_ engine: SyntaxHighlighter, grammar: Grammar, source: String,
          text: NSString? = nil, units: [UInt16]? = nil,
          depth: Int, strict: Bool, scoring: Bool = false) {
         self.engine = engine

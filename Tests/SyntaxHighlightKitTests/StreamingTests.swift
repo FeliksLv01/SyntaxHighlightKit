@@ -8,8 +8,8 @@ import XCTest
 final class StreamingTests: XCTestCase {
     private let common = Set("swift python javascript typescript java kotlin go sql json bash".split(separator: " ").map(String.init))
 
-    private func compare(_ code: String, _ language: String, step: Int, engine: NativeHighlighter, strict: Bool = false) throws -> Int {
-        let stream = HighlightStream(engine: engine, language: language, ignoreIllegals: !strict)
+    private func compare(_ code: String, _ language: String, step: Int, engine: SyntaxHighlighter, strict: Bool = false) throws -> Int {
+        let stream = HighlightStream(highlighter: engine, language: language, ignoreIllegals: !strict)
         var input = ""
         var n = 0
         var i = code.startIndex
@@ -38,7 +38,7 @@ final class StreamingTests: XCTestCase {
         }
         struct Input: Decodable { let code, language: String }
         let inputs = try JSONDecoder().decode([Input].self, from: Data(contentsOf: URL(fileURLWithPath: path)))
-        let engine = try NativeHighlighter()
+        let engine = try SyntaxHighlighter()
         var n = 0, count = 0
         for item in inputs where common.contains(item.language) {
             n += try compare(item.code, item.language, step: 3, engine: engine)
@@ -48,7 +48,7 @@ final class StreamingTests: XCTestCase {
     }
 
     func testChunkBoundaries() throws {
-        let engine = try NativeHighlighter(maximumCachedLanguages: 1)
+        let engine = try SyntaxHighlighter(maximumCachedLanguages: 1)
         let examples = [
             ("swift", "func f() {\r\n let s = \"👩🏽‍💻e\u{301}\"\n /* a /* b */ c */ foo \n (x: 1)\n}\n"),
             ("javascript", "foo();foo();const a = (x, y = (a) => 2) \n => x; let b = <Title>x</Title>;"),
@@ -73,8 +73,8 @@ final class StreamingTests: XCTestCase {
     }
 
     func testReuseEvictionAndFinish() throws {
-        let engine = try NativeHighlighter()
-        let stream = HighlightStream(engine: engine, language: "swift")
+        let engine = try SyntaxHighlighter()
+        let stream = HighlightStream(highlighter: engine, language: "swift")
         let text = String(repeating: "let a = 22 // hi\n", count: 8)
         _ = try stream.append(text)
         XCTAssertGreaterThan(stream.checkpoint, 0)
@@ -87,8 +87,8 @@ final class StreamingTests: XCTestCase {
 
     #if canImport(UIKit)
         func testRenderingSnapshotsAndStyleChanges() throws {
-            let h = try NativeHighlighter()
-            let stream = HighlightStream(engine: h, language: "swift")
+            let h = try SyntaxHighlighter()
+            let stream = HighlightStream(highlighter: h, language: "swift")
             let text = String(repeating: "let x = 3; foo() // hello\n", count: 10)
             let first = try stream.appendAttributedString(text)
             let second = try stream.appendAttributedString("print(")
@@ -102,7 +102,7 @@ final class StreamingTests: XCTestCase {
             let mixed = try stream.appendAttributedString("let y = 42")
             XCTAssertTrue(mixed.isEqual(to: try h.attributedString(for: text + "print(x)\nlet y = 42", language: "swift")))
             _ = try stream.finish()
-            let strict = HighlightStream(engine: h, language: "json", ignoreIllegals: false)
+            let strict = HighlightStream(highlighter: h, language: "json", ignoreIllegals: false)
             let partial = "{\"a\": [1, 2, 3, 4, 5], \"b\": true,"
             _ = try strict.appendAttributedString(partial)
             let invalid = try strict.appendAttributedString("bad: 4}")

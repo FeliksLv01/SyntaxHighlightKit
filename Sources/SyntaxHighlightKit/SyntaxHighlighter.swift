@@ -10,7 +10,7 @@ public struct HighlightToken: Equatable, Sendable {
 }
 
 /// Reuse one instance to share compiled grammar tables. Calls on one instance are serialized.
-public final class NativeHighlighter: @unchecked Sendable {
+public final class SyntaxHighlighter: @unchecked Sendable {
     private let registry: Registry
     private let canonicalNames: Set<String>
     private let limit: Int
@@ -52,9 +52,14 @@ public final class NativeHighlighter: @unchecked Sendable {
         return canonicalNames.contains(id) ? id : registry.aliases[id]
     }
 
-    /// Unknown and empty language names produce unstyled text. No source text is cached.
-    public func tokens(for source: String, language: String, ignoreIllegals: Bool = true) throws -> [HighlightToken] {
-        guard !source.isEmpty, let id = canonicalLanguage(language) else { return [] }
+    /// Unknown and empty language names produce unstyled text. Passing `nil` scores eligible languages.
+    /// No source text is cached.
+    public func tokens(for source: String, language: String? = nil, ignoreIllegals: Bool = true) throws -> [HighlightToken] {
+        guard !source.isEmpty else { return [] }
+        guard let language else {
+            return try automaticTokens(for: source)
+        }
+        guard let id = canonicalLanguage(language) else { return [] }
         lock.lock()
         defer { lock.unlock() }
         return try autoreleasepool {
@@ -64,6 +69,10 @@ public final class NativeHighlighter: @unchecked Sendable {
                 return []
             }
         }
+    }
+
+    public func makeStream(language: String, ignoreIllegals: Bool = true) -> HighlightStream {
+        HighlightStream(highlighter: self, language: language, ignoreIllegals: ignoreIllegals)
     }
 
     func automaticTokens(for source: String) throws -> [HighlightToken] {

@@ -43,7 +43,7 @@ final class CompatibilityTests: XCTestCase {
     }
 
     func testAllPatternsCompile() throws {
-        let highlighter = try NativeHighlighter()
+        let highlighter = try SyntaxHighlighter()
         XCTAssertEqual(highlighter.languages.count, try TestBaseline.load(highlighter.version).languages)
         for id in highlighter.languages {
             let grammar = try highlighter.grammar(id)
@@ -60,14 +60,14 @@ final class CompatibilityTests: XCTestCase {
         }
         let data = try Data(contentsOf: URL(fileURLWithPath: path))
         let fixtures = try JSONDecoder().decode([Fixture].self, from: data)
-        let engine = try NativeHighlighter()
+        let engine = try SyntaxHighlighter()
         let baseline = try TestBaseline.load(engine.version)
         XCTAssertEqual(fixtures.count, baseline.cases)
         XCTAssertEqual(fixtures.reduce(0) { $0 + $1.tokens.count }, baseline.tokens)
         XCTAssertEqual(Set(fixtures.compactMap { engine.canonicalLanguage($0.language) }), Set(engine.languages))
         XCTAssertEqual(fixtures.filter { $0.illegal }.count, baseline.illegal)
         // Keep all candidates warm during the corpus run. Production cache limits are unchanged.
-        let detector = try NativeHighlighter(maximumCachedLanguages: engine.languages.count)
+        let detector = try SyntaxHighlighter(maximumCachedLanguages: engine.languages.count)
         let samples = fixtures.filter { $0.name.hasPrefix("detect/") }
         XCTAssertFalse(samples.isEmpty)
         for item in samples {

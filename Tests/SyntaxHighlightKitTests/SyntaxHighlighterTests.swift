@@ -5,9 +5,9 @@ import SyntaxHighlightKit
     import UIKit
 #endif
 
-final class NativeHighlighterTests: XCTestCase {
+final class SyntaxHighlighterTests: XCTestCase {
     func testAliasesAndUnknownNames() throws {
-        let h = try NativeHighlighter()
+        let h = try SyntaxHighlighter()
         for (alias, target) in [(" PY\n", "python"), ("objc", "objectivec"), ("TSX", "typescript"),
                                 ("html", "xml"), ("C++", "cpp"), ("rs", "rust"), ("yml", "yaml")] {
             XCTAssertEqual(h.canonicalLanguage(alias), target)
@@ -18,7 +18,7 @@ final class NativeHighlighterTests: XCTestCase {
     }
 
     func testFilteredRulesAreReconsideredForLaterInput() throws {
-        let engine = try NativeHighlighter()
+        let engine = try SyntaxHighlighter()
         func values(_ source: String, _ scope: String) throws -> [String] {
             try engine.tokens(for: source, language: "swift")
                 .filter { $0.scope == scope }
@@ -40,7 +40,7 @@ final class NativeHighlighterTests: XCTestCase {
     }
 
     func testIllegalSyntaxAndRecovery() throws {
-        let h = try NativeHighlighter()
+        let h = try SyntaxHighlighter()
         let code = #"{ "a": 1, invalid }"#
         let normal = try h.tokens(for: code, language: "json")
         XCTAssertFalse(normal.isEmpty)
@@ -49,7 +49,7 @@ final class NativeHighlighterTests: XCTestCase {
     }
 
     func testUnicodeAndStreamingPrefixes() throws {
-        let h = try NativeHighlighter(maximumCachedLanguages: 1)
+        let h = try SyntaxHighlighter(maximumCachedLanguages: 1)
         let source = "let s = \"👩🏽‍💻订单 e\u{301}\"\r\n// 你好\nlet n = 123"
         for end in source.indices {
             let prefix = String(source[..<end])
@@ -67,7 +67,7 @@ final class NativeHighlighterTests: XCTestCase {
     }
 
     func testEmbeddedLanguageAndScopeOrder() throws {
-        let h = try NativeHighlighter()
+        let h = try SyntaxHighlighter()
         let code = "<script>let n = 1</script>"
         let spans = try h.tokens(for: code, language: "html")
         let js = try XCTUnwrap(spans.firstIndex { $0.scope == "language:javascript" })
@@ -77,7 +77,7 @@ final class NativeHighlighterTests: XCTestCase {
     }
 
     func testConcurrentRenderingAndCacheRelease() throws {
-        let h = try NativeHighlighter(maximumCachedLanguages: 2)
+        let h = try SyntaxHighlighter(maximumCachedLanguages: 2)
         let code = "let value = 1 // ok"
         let languages = ["swift", "ts", "javascript"]
         let expected = try languages.map { try h.tokens(for: code, language: $0) }
@@ -90,7 +90,7 @@ final class NativeHighlighterTests: XCTestCase {
 
     #if canImport(UIKit)
         func testAttributedStringKeepsOriginalTextAndFont() throws {
-            let h = try NativeHighlighter()
+            let h = try SyntaxHighlighter()
             let source = "let s = \"<&>👋\" // comment"
             let font = UIFont.monospacedSystemFont(ofSize: 15, weight: .regular)
             let light = try h.attributedString(for: source, language: "swift", font: font)
