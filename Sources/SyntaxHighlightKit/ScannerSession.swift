@@ -55,18 +55,20 @@ final class ScannerSession {
     private var length: Int { units.count }
     private var top: Mode { grammar.modes[frames[frames.count - 1].index] }
 
-    init(_ engine: NativeHighlighter, grammar: Grammar, source: String, depth: Int, strict: Bool, scoring: Bool = false) {
+    init(_ engine: NativeHighlighter, grammar: Grammar, source: String,
+         text: NSString? = nil, units: [UInt16]? = nil,
+         depth: Int, strict: Bool, scoring: Bool = false) {
         self.engine = engine
         self.grammar = grammar
         self.source = source
-        text = source as NSString
-        units = Array(source.utf16)
+        self.text = text ?? (source as NSString)
+        self.units = units ?? Array(source.utf16)
         characterRules = grammar.characterRules
         self.depth = depth
         self.strict = strict
         self.scoring = scoring
-        lookahead = Array(repeating: nil, count: grammar.patterns.count)
-        exhausted = Array(repeating: false, count: grammar.patterns.count)
+        lookahead = Array(repeating: nil, count: grammar.patternCount)
+        exhausted = Array(repeating: false, count: grammar.patternCount)
     }
 
     private func emit(_ scope: String, _ range: NSRange) {
@@ -96,12 +98,12 @@ final class ScannerSession {
         func visit(_ r: NSRange) {
             let raw = text.substring(with: r)
             let word = grammar.insensitive ? raw.lowercased() : raw
-            guard let scope = set.words[word] else { return }
+            guard let entry = set.entries[word] else { return }
             if scoring && hits[word, default: 0] < 7 {
                 hits[word, default: 0] += 1
-                result.score += set.scores[word] ?? 1
+                result.score += entry.score
             }
-            if !scope.hasPrefix("_") { emit(scope, r) }
+            if !entry.scope.hasPrefix("_") { emit(entry.scope, r) }
         }
         if let scanner = characterRules[set.pattern] {
             var offset = range.location

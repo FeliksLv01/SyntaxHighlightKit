@@ -82,6 +82,7 @@ public final class HighlightStream {
     private let language: String
     private let strict: Bool
     private(set) var source = ""
+    private var units = [UInt16]()
     private(set) var checkpoint = 0
     private var stable = [HighlightToken]()
     #if canImport(UIKit)
@@ -95,22 +96,30 @@ public final class HighlightStream {
     }
 
     public func append(_ chunk: String) throws -> [HighlightToken] {
-        var next = source
-        next.append(chunk)
+        let previousEnd = source.endIndex
+        let previousUnitCount = units.count
+        source.append(chunk)
+        units.append(contentsOf: chunk.utf16)
         do {
-            let delta = try engine.scanAppend(next, language: language, from: checkpoint, strict: strict)
+            let delta = try engine.scanAppend(source, units: units, language: language, from: checkpoint, strict: strict)
             #if canImport(UIKit)
                 rendering = nil
             #endif
             let result = stable + delta.tokens
             stable.append(contentsOf: delta.tokens.prefix { NSMaxRange($0.range) <= delta.checkpoint })
             checkpoint = delta.checkpoint
-            source = next
             return result
         } catch ScanError.illegal {
-            reset()
-            source = next
+            checkpoint = 0
+            stable.removeAll(keepingCapacity: false)
+            #if canImport(UIKit)
+                rendering = nil
+            #endif
             return []
+        } catch {
+            source.removeSubrange(previousEnd...)
+            units.removeSubrange(previousUnitCount...)
+            throw error
         }
     }
 
@@ -122,8 +131,9 @@ public final class HighlightStream {
 
     private func reset() {
         source = ""
+        units.removeAll(keepingCapacity: false)
         checkpoint = 0
-        stable.removeAll()
+        stable.removeAll(keepingCapacity: false)
         #if canImport(UIKit)
             rendering = nil
         #endif

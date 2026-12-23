@@ -4,7 +4,7 @@
     /// Mutable UIKit configuration for callers migrating from HighlighterSwift.
     /// Access an instance from one serial context.
     public final class Highlighter {
-        private let engine = try? NativeHighlighter()
+        private let engine: NativeHighlighter?
         public var ignoreIllegals = false
         public var themeChanged: ((Theme) -> Void)?
         public private(set) var theme: Theme {
@@ -13,7 +13,18 @@
 
         /// Theme selection and plain text rendering work even without a grammar registry.
         public init() {
+            engine = try? NativeHighlighter()
             theme = Theme(.defaultLight, font: nil)
+        }
+
+        /// Reuse a shared NativeHighlighter to avoid duplicating compiled grammar caches.
+        public init(engine: NativeHighlighter?) {
+            self.engine = engine
+            theme = Theme(.defaultLight, font: nil)
+        }
+
+        public func clearCache() {
+            engine?.clearCache()
         }
 
         public func availableThemes() -> [String] { HighlightPalette.allCases.map(\.rawValue) }
@@ -40,20 +51,22 @@
         /// Both rendering options use native attributes. No HTML is generated.
         public func highlight(_ code: String, as languageName: String? = nil, doFastRender: Bool = true,
                               lineNumbering: LineNumberData? = nil) -> NSAttributedString? {
-            let tokens: [HighlightToken]
-            if let engine, let languageName {
-                // Keep the legacy unknown-language result distinct from a failed load.
-                guard let id = engine.canonicalLanguage(languageName) else { return nil }
-                tokens = (try? engine.tokens(for: code, language: id, ignoreIllegals: ignoreIllegals)) ?? []
-            } else {
-                tokens = (try? engine?.automaticTokens(for: code)) ?? []
+            autoreleasepool {
+                let tokens: [HighlightToken]
+                if let engine, let languageName {
+                    // Keep the legacy unknown-language result distinct from a failed load.
+                    guard let id = engine.canonicalLanguage(languageName) else { return nil }
+                    tokens = (try? engine.tokens(for: code, language: id, ignoreIllegals: ignoreIllegals)) ?? []
+                } else {
+                    tokens = (try? engine?.automaticTokens(for: code)) ?? []
+                }
+                let paragraph = NSMutableParagraphStyle()
+                paragraph.lineSpacing = max(0, theme.lineSpacing)
+                paragraph.paragraphSpacing = max(0, theme.paraSpacing)
+                let text = NativeHighlighter.render(code, tokens: tokens, palette: theme.palette,
+                                                    font: theme.codeFont, paragraph: paragraph)
+                return lineNumbering?.apply(to: text) ?? text
             }
-            let paragraph = NSMutableParagraphStyle()
-            paragraph.lineSpacing = max(0, theme.lineSpacing)
-            paragraph.paragraphSpacing = max(0, theme.paraSpacing)
-            let text = NativeHighlighter.render(code, tokens: tokens, palette: theme.palette,
-                                                font: theme.codeFont, paragraph: paragraph)
-            return lineNumbering?.apply(to: text) ?? text
         }
     }
 

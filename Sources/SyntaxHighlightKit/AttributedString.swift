@@ -97,16 +97,18 @@
     extension HighlightStream {
         public func appendAttributedString(_ chunk: String, palette: HighlightPalette = .defaultLight,
                                            font: UIFont = .monospacedSystemFont(ofSize: 15, weight: .regular)) throws -> NSAttributedString {
-            let start = checkpoint
-            let old = rendering
-            let tokens = try append(chunk)
-            // Only reuse attributes before a committed root boundary. Strict
-            // rejection resets the checkpoint and clears all prior colors.
-            let reuse = old?.palette == palette && old?.font == font && checkpoint >= start
-            let buffer = (reuse ? old : nil) ?? StreamRendering(palette: palette, font: font)
-            rendering = buffer
-            return NativeHighlighter.render(source, tokens: tokens, palette: palette, font: font,
-                                            reusing: buffer.value, from: reuse ? start : 0)
+            try autoreleasepool {
+                let start = checkpoint
+                let old = rendering
+                let tokens = try append(chunk)
+                // Only reuse attributes before a committed root boundary. Strict
+                // rejection resets the checkpoint and clears all prior colors.
+                let reuse = old?.palette == palette && old?.font == font && checkpoint >= start
+                let buffer = (reuse ? old : nil) ?? StreamRendering(palette: palette, font: font)
+                rendering = buffer
+                return NativeHighlighter.render(source, tokens: tokens, palette: palette, font: font,
+                                                reusing: buffer.value, from: reuse ? start : 0)
+            }
         }
     }
 #endif

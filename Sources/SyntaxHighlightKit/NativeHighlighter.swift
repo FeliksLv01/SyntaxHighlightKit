@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(UIKit)
+    import UIKit
+#endif
 
 /// One nonempty UTF-16 range in the input. Outer scopes precede their children.
 public struct HighlightToken: Equatable, Sendable {
@@ -14,11 +17,31 @@ public final class NativeHighlighter: @unchecked Sendable {
     private let lock = NSLock()
     private var cache: [String: (value: Grammar, use: UInt64)] = [:]
     private var clock: UInt64 = 0
+    #if canImport(UIKit)
+        private var memoryWarningObserver: NSObjectProtocol?
+    #endif
 
     public init(maximumCachedLanguages: Int = 12) throws {
         registry = try loadResource("registry")
         canonicalNames = Set(registry.languages)
         limit = max(1, maximumCachedLanguages)
+        #if canImport(UIKit)
+            memoryWarningObserver = NotificationCenter.default.addObserver(
+                forName: UIApplication.didReceiveMemoryWarningNotification,
+                object: nil,
+                queue: nil
+            ) { [weak self] _ in
+                self?.clearCache()
+            }
+        #endif
+    }
+
+    deinit {
+        #if canImport(UIKit)
+            if let memoryWarningObserver {
+                NotificationCenter.default.removeObserver(memoryWarningObserver)
+            }
+        #endif
     }
 
     public var version: String { registry.version }
@@ -34,10 +57,12 @@ public final class NativeHighlighter: @unchecked Sendable {
         guard !source.isEmpty, let id = canonicalLanguage(language) else { return [] }
         lock.lock()
         defer { lock.unlock() }
-        do {
-            return try ScannerSession(self, grammar: grammar(id), source: source, depth: 0, strict: !ignoreIllegals).run().tokens
-        } catch ScanError.illegal {
-            return []
+        return try autoreleasepool {
+            do {
+                return try ScannerSession(self, grammar: grammar(id), source: source, depth: 0, strict: !ignoreIllegals).run().tokens
+            } catch ScanError.illegal {
+                return []
+            }
         }
     }
 
@@ -45,7 +70,9 @@ public final class NativeHighlighter: @unchecked Sendable {
         guard !source.isEmpty else { return [] }
         lock.lock()
         defer { lock.unlock() }
-        return try detect(source, candidates: [], depth: 0)?.1.tokens ?? []
+        return try autoreleasepool {
+            try detect(source, candidates: [], depth: 0)?.1.tokens ?? []
+        }
     }
 
     public func clearCache() {
@@ -54,16 +81,18 @@ public final class NativeHighlighter: @unchecked Sendable {
         cache.removeAll()
     }
 
-    func scanAppend(_ source: String, language: String, from start: Int,
+    func scanAppend(_ source: String, units: [UInt16]? = nil, language: String, from start: Int,
                     strict: Bool) throws -> (checkpoint: Int, tokens: [HighlightToken]) {
         guard !source.isEmpty, let id = canonicalLanguage(language) else { return (0, []) }
         lock.lock()
         defer { lock.unlock() }
-        let grammar = try grammar(id)
-        let scanner = ScannerSession(self, grammar: grammar, source: source, depth: 0, strict: strict)
-        let limit = grammar.barriers?.limit(in: scanner.units) ?? 0
-        let result = try scanner.run(from: start, commitBefore: limit)
-        return (scanner.checkpoint, result.tokens)
+        return try autoreleasepool {
+            let grammar = try grammar(id)
+            let scanner = ScannerSession(self, grammar: grammar, source: source, units: units, depth: 0, strict: strict)
+            let limit = grammar.barriers?.limit(in: scanner.units) ?? 0
+            let result = try scanner.run(from: start, commitBefore: limit)
+            return (scanner.checkpoint, result.tokens)
+        }
     }
 
     // Only called within the outer parse lock. Recursive languages share the same registry.
@@ -74,30 +103,63 @@ public final class NativeHighlighter: @unchecked Sendable {
             return cached.value
         }
         let loaded: Grammar = try loadResource(id)
-        if cache.count >= limit, let oldest = cache.min(by: { $0.value.use < $1.value.use }) {
-            cache.removeValue(forKey: oldest.key)
-        }
-        cache[id] = (loaded, clock)
+        storeGrammar(id, loaded)
         return loaded
     }
 
+    private func cachedGrammar(_ id: String) -> Grammar? {
+        guard let cached = cache[id] else { return nil }
+        clock &+= 1
+        cache[id]?.use = clock
+        return cached.value
+    }
+
+    private func storeGrammar(_ id: String, _ loaded: Grammar) {
+        if cache[id] != nil {
+            clock &+= 1
+            cache[id] = (loaded, clock)
+            return
+        }
+        if cache.count >= limit, let oldest = cache.min(by: { $0.value.use < $1.value.use }) {
+            cache.removeValue(forKey: oldest.key)
+        }
+        clock &+= 1
+        cache[id] = (loaded, clock)
+    }
+
     func detect(_ source: String, candidates: [String], depth: Int) throws -> (String, ScanResult)? {
+        let text = source as NSString
+        let units = Array(source.utf16)
         var best: (String, ScanResult)?
         var bestGrammar: Grammar?
+        var bestWasCached = false
         for id in candidates.isEmpty ? registry.detectable : candidates {
             guard let name = canonicalLanguage(id) else { continue }
-            let grammar = try grammar(name)
-            do {
-                let scan = ScannerSession(self, grammar: grammar, source: source, depth: depth, strict: true, scoring: true)
-                let result = try scan.run()
-                if result.score > (best?.1.score ?? 0) ||
-                    (result.score == best?.1.score && bestGrammar?.superset == name) {
-                    best = (name, result)
-                    bestGrammar = grammar
+            try autoreleasepool {
+                let fromCache = cachedGrammar(name)
+                let grammar: Grammar
+                if let fromCache {
+                    grammar = fromCache
+                } else {
+                    grammar = try loadResource(name)
                 }
-            } catch ScanError.illegal {
-                continue
+                do {
+                    let scan = ScannerSession(self, grammar: grammar, source: source, text: text, units: units,
+                                              depth: depth, strict: true, scoring: true)
+                    let result = try scan.run()
+                    if result.score > (best?.1.score ?? 0) ||
+                        (result.score == best?.1.score && bestGrammar?.superset == name) {
+                        best = (name, result)
+                        bestGrammar = grammar
+                        bestWasCached = fromCache != nil
+                    }
+                } catch ScanError.illegal {
+                    return
+                }
             }
+        }
+        if let best, let bestGrammar, !bestWasCached {
+            storeGrammar(best.0, bestGrammar)
         }
         return best
     }

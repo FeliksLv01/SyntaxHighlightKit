@@ -49,4 +49,11 @@ final class AutomaticDetectionTests: XCTestCase {
         XCTAssertNil(try engine.detect("👋", candidates: ["javascript", "python"], depth: 0))
         XCTAssertEqual(try engine.tokens(for: code, language: "unknown-language"), [])
     }
+
+    func testDetectPreservesExistingCacheWhenNoCandidateWins() throws {
+        let engine = try NativeHighlighter(maximumCachedLanguages: 1)
+        let swiftGrammar = try engine.grammar("swift")
+        XCTAssertNil(try engine.detect("👋", candidates: ["javascript", "python"], depth: 0))
+        XCTAssertTrue(try engine.grammar("swift") === swiftGrammar)
+    }
 }
